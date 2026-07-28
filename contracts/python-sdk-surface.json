@@ -1,0 +1,1386 @@
+{
+  "classes": [
+    {
+      "name": "RocketRideClient",
+      "public_members": [
+        "TRACE_ERROR",
+        "TRACE_REQUEST",
+        "TRACE_SUCCESS"
+      ],
+      "public_methods": [
+        {
+          "kind": "constructor",
+          "name": "__init__",
+          "signature": "__init__(self, uri: str='', auth: str='', **kwargs)"
+        },
+        {
+          "kind": "protocol-method",
+          "name": "__aenter__",
+          "signature": "__aenter__(self)"
+        },
+        {
+          "kind": "protocol-method",
+          "name": "__aexit__",
+          "signature": "__aexit__(self, exc_type, exc_val, exc_tb)"
+        },
+        {
+          "kind": "async-method",
+          "name": "call",
+          "signature": "call(self, command: str, *, token: str=None, timeout: float=None, **kwargs) -> dict"
+        },
+        {
+          "kind": "async-method",
+          "name": "tool",
+          "signature": "tool(self, *, token: str, tool: str, node_id: str='', input: dict=None, timeout: float=None) -> Any"
+        },
+        {
+          "kind": "property",
+          "name": "account",
+          "signature": "account(self) -> AccountApi"
+        },
+        {
+          "kind": "property",
+          "name": "billing",
+          "signature": "billing(self) -> BillingApi"
+        },
+        {
+          "kind": "property",
+          "name": "database",
+          "signature": "database(self) -> DatabaseApi"
+        },
+        {
+          "kind": "property",
+          "name": "deploy",
+          "signature": "deploy(self) -> DeployApi"
+        },
+        {
+          "kind": "property",
+          "name": "log",
+          "signature": "log(self) -> LogApi"
+        },
+        {
+          "kind": "async-method",
+          "name": "get_task_token",
+          "signature": "get_task_token(self, project_id: str, source: str) -> 'str | None'"
+        },
+        {
+          "kind": "async-method",
+          "name": "get_task_pipeline",
+          "signature": "get_task_pipeline(self, token: str) -> 'dict | None'"
+        },
+        {
+          "kind": "async-method",
+          "name": "get_server_info",
+          "signature": "get_server_info(uri: str, timeout: float=None) -> 'ServerInfoResult'"
+        }
+      ],
+      "source_file": "client.py"
+    },
+    {
+      "name": "Question",
+      "public_members": [
+        "context",
+        "documents",
+        "examples",
+        "expectJson",
+        "filter",
+        "goals",
+        "history",
+        "instructions",
+        "questions",
+        "role",
+        "type"
+      ],
+      "public_methods": [
+        {
+          "kind": "method",
+          "name": "addInstruction",
+          "signature": "addInstruction(self, title: str, instruction: str)"
+        },
+        {
+          "kind": "method",
+          "name": "addExample",
+          "signature": "addExample(self, given: str, result: Union[dict, list, str])"
+        },
+        {
+          "kind": "method",
+          "name": "addContext",
+          "signature": "addContext(self, context: Union[str, dict, List[str], List[dict]])"
+        },
+        {
+          "kind": "method",
+          "name": "addHistory",
+          "signature": "addHistory(self, item: QuestionHistory)"
+        },
+        {
+          "kind": "method",
+          "name": "addGoal",
+          "signature": "addGoal(self, goal: str)"
+        },
+        {
+          "kind": "method",
+          "name": "addQuestion",
+          "signature": "addQuestion(self, question: str)"
+        },
+        {
+          "kind": "method",
+          "name": "addDocuments",
+          "signature": "addDocuments(self, documents: Union[Doc, List[Doc]])"
+        },
+        {
+          "kind": "method",
+          "name": "getPrompt",
+          "signature": "getPrompt(self, has_previous_json_failed: bool=False) -> str"
+        }
+      ],
+      "source_file": "schema/question.py"
+    },
+    {
+      "name": "ConnectionMixin",
+      "public_members": [],
+      "public_methods": [
+        {
+          "kind": "constructor",
+          "name": "__init__",
+          "signature": "__init__(self, persist: bool=False, max_retry_time: Optional[float]=None, **kwargs)"
+        },
+        {
+          "kind": "async-method",
+          "name": "on_connected",
+          "signature": "on_connected(self, connection_info: Optional[str]=None) -> None"
+        },
+        {
+          "kind": "async-method",
+          "name": "on_disconnected",
+          "signature": "on_disconnected(self, reason: Optional[str]=None, has_error: bool=False) -> None"
+        },
+        {
+          "kind": "async-method",
+          "name": "attach",
+          "signature": "attach(self, uri: Optional[str]=None, *, timeout: Optional[float]=None) -> None"
+        },
+        {
+          "kind": "async-method",
+          "name": "detach",
+          "signature": "detach(self) -> None"
+        },
+        {
+          "kind": "method",
+          "name": "is_attached",
+          "signature": "is_attached(self) -> bool"
+        },
+        {
+          "kind": "async-method",
+          "name": "login",
+          "signature": "login(self, credential: Optional[str]=None, *, uri: Optional[str]=None, timeout: Optional[float]=None) -> ConnectResult"
+        },
+        {
+          "kind": "async-method",
+          "name": "logout",
+          "signature": "logout(self) -> None"
+        },
+        {
+          "kind": "method",
+          "name": "is_authenticated",
+          "signature": "is_authenticated(self) -> bool"
+        },
+        {
+          "kind": "async-method",
+          "name": "connect",
+          "signature": "connect(self, credential: Optional[str]=None, *, timeout: Optional[float]=None) -> ConnectResult"
+        },
+        {
+          "kind": "method",
+          "name": "get_account_info",
+          "signature": "get_account_info(self) -> Optional[ConnectResult]"
+        },
+        {
+          "kind": "async-method",
+          "name": "disconnect",
+          "signature": "disconnect(self) -> None"
+        },
+        {
+          "kind": "method",
+          "name": "get_connection_info",
+          "signature": "get_connection_info(self) -> dict"
+        },
+        {
+          "kind": "method",
+          "name": "get_apikey",
+          "signature": "get_apikey(self) -> Optional[str]"
+        },
+        {
+          "kind": "method",
+          "name": "normalize_uri",
+          "signature": "normalize_uri(uri: str) -> str"
+        },
+        {
+          "kind": "method",
+          "name": "set_env",
+          "signature": "set_env(self, env: Dict[str, str]) -> None"
+        },
+        {
+          "kind": "async-method",
+          "name": "request",
+          "signature": "request(self, request: Dict[str, Any], timeout: Optional[float]=None) -> Dict[str, Any]"
+        }
+      ],
+      "source_file": "mixins/connection.py"
+    },
+    {
+      "name": "ServicesMixin",
+      "public_members": [],
+      "public_methods": [
+        {
+          "kind": "constructor",
+          "name": "__init__",
+          "signature": "__init__(self, **kwargs)"
+        },
+        {
+          "kind": "async-method",
+          "name": "get_services",
+          "signature": "get_services(self) -> SERVICES_RESPONSE"
+        },
+        {
+          "kind": "async-method",
+          "name": "get_service",
+          "signature": "get_service(self, service: str) -> Optional[SERVICE_DEFINITION]"
+        },
+        {
+          "kind": "async-method",
+          "name": "validate",
+          "signature": "validate(self, pipeline: PipelineConfig, *, source: Optional[str]=None) -> VALIDATION_RESULT"
+        }
+      ],
+      "source_file": "mixins/services.py"
+    },
+    {
+      "name": "ExecutionMixin",
+      "public_members": [],
+      "public_methods": [
+        {
+          "kind": "constructor",
+          "name": "__init__",
+          "signature": "__init__(self, **kwargs)"
+        },
+        {
+          "kind": "async-method",
+          "name": "use",
+          "signature": "use(self, *, token: str=None, filepath: str=None, pipeline: Optional[PipelineConfig]=None, source: str=None, threads: int=None, use_existing: bool=None, args: List[str]=None, ttl: int=None, pipelineTraceLevel: str=None, name: str=None, env: Dict[str, str]=None, team_id: str=None) -> Dict[str, Any]"
+        },
+        {
+          "kind": "async-method",
+          "name": "terminate",
+          "signature": "terminate(self, token: str) -> None"
+        },
+        {
+          "kind": "async-method",
+          "name": "restart",
+          "signature": "restart(self, *, project_id: str, source: str, pipeline: PipelineConfig, token: Optional[str]=None) -> None"
+        },
+        {
+          "kind": "async-method",
+          "name": "get_task_status",
+          "signature": "get_task_status(self, token: str) -> TASK_STATUS"
+        },
+        {
+          "kind": "async-method",
+          "name": "get_task_token",
+          "signature": "get_task_token(self, project_id: str, source: str) -> str | None"
+        }
+      ],
+      "source_file": "mixins/execution.py"
+    },
+    {
+      "name": "DataMixin",
+      "public_members": [],
+      "public_methods": [
+        {
+          "kind": "constructor",
+          "name": "__init__",
+          "signature": "__init__(self, **kwargs)"
+        },
+        {
+          "kind": "async-method",
+          "name": "pipe",
+          "signature": "pipe(self, token: str, objinfo: Dict[str, Any]=None, mime_type: str=None, provider: str=None, on_sse=None) -> DataPipe"
+        },
+        {
+          "kind": "async-method",
+          "name": "send",
+          "signature": "send(self, token: str, data: Union[str, bytes], objinfo: Dict[str, Any]=None, mimetype: str=None, on_sse=None) -> PIPELINE_RESULT"
+        },
+        {
+          "kind": "async-method",
+          "name": "send_files",
+          "signature": "send_files(self, files: List[Union[str, Tuple[str, Optional[Dict[str, Any]]], Tuple[str, Optional[Dict[str, Any]], Optional[str]]]], token: str) -> UPLOAD_RESULT"
+        }
+      ],
+      "source_file": "mixins/data.py"
+    },
+    {
+      "name": "DataPipe",
+      "public_members": [],
+      "public_methods": [
+        {
+          "kind": "constructor",
+          "name": "__init__",
+          "signature": "__init__(self, client, token: str, objinfo: Dict[str, Any]=None, mime_type: str=None, provider: str=None, on_sse=None)"
+        },
+        {
+          "kind": "property",
+          "name": "is_opened",
+          "signature": "is_opened(self) -> bool"
+        },
+        {
+          "kind": "property",
+          "name": "pipe_id",
+          "signature": "pipe_id(self) -> Optional[int]"
+        },
+        {
+          "kind": "async-method",
+          "name": "open",
+          "signature": "open(self) -> 'DataMixin.DataPipe'"
+        },
+        {
+          "kind": "async-method",
+          "name": "write",
+          "signature": "write(self, buffer: bytes) -> None"
+        },
+        {
+          "kind": "async-method",
+          "name": "close",
+          "signature": "close(self) -> PIPELINE_RESULT"
+        },
+        {
+          "kind": "async-method",
+          "name": "tool",
+          "signature": "tool(self, *, tool: str, node_id: str='', input: dict=None) -> Any"
+        },
+        {
+          "kind": "protocol-method",
+          "name": "__aenter__",
+          "signature": "__aenter__(self)"
+        },
+        {
+          "kind": "protocol-method",
+          "name": "__aexit__",
+          "signature": "__aexit__(self, exc_type, exc_val, exc_tb)"
+        }
+      ],
+      "source_file": "mixins/data.py"
+    },
+    {
+      "name": "ChatMixin",
+      "public_members": [],
+      "public_methods": [
+        {
+          "kind": "constructor",
+          "name": "__init__",
+          "signature": "__init__(self, **kwargs)"
+        },
+        {
+          "kind": "async-method",
+          "name": "chat",
+          "signature": "chat(self, *, token: str, question: Question, on_sse=None) -> PIPELINE_RESULT"
+        }
+      ],
+      "source_file": "mixins/chat.py"
+    },
+    {
+      "name": "EventMixin",
+      "public_members": [],
+      "public_methods": [
+        {
+          "kind": "constructor",
+          "name": "__init__",
+          "signature": "__init__(self, **kwargs)"
+        },
+        {
+          "kind": "method",
+          "name": "debug_message",
+          "signature": "debug_message(self, msg: str) -> None"
+        },
+        {
+          "kind": "method",
+          "name": "debug_protocol",
+          "signature": "debug_protocol(self, packet: str) -> None"
+        },
+        {
+          "kind": "async-method",
+          "name": "on_connected",
+          "signature": "on_connected(self, connection_info: Optional[str]=None) -> None"
+        },
+        {
+          "kind": "async-method",
+          "name": "on_disconnected",
+          "signature": "on_disconnected(self, reason: Optional[str]=None, has_error: bool=False) -> None"
+        },
+        {
+          "kind": "async-method",
+          "name": "on_connect_error",
+          "signature": "on_connect_error(self, error: Exception) -> None"
+        },
+        {
+          "kind": "async-method",
+          "name": "on_event",
+          "signature": "on_event(self, message: Dict[str, Any]) -> None"
+        },
+        {
+          "kind": "async-method",
+          "name": "set_events",
+          "signature": "set_events(self, token: str, event_types: List[str], pipe_id: int=None) -> None"
+        },
+        {
+          "kind": "async-method",
+          "name": "add_monitor",
+          "signature": "add_monitor(self, key: Dict[str, Any], types: List[str]) -> None"
+        },
+        {
+          "kind": "async-method",
+          "name": "remove_monitor",
+          "signature": "remove_monitor(self, key: Dict[str, Any], types: List[str]) -> None"
+        },
+        {
+          "kind": "async-method",
+          "name": "clear_all_monitors",
+          "signature": "clear_all_monitors(self) -> None"
+        },
+        {
+          "kind": "async-method",
+          "name": "identify",
+          "signature": "identify(self, client_name: str) -> None"
+        }
+      ],
+      "source_file": "mixins/events.py"
+    },
+    {
+      "name": "DashboardMixin",
+      "public_members": [],
+      "public_methods": [
+        {
+          "kind": "constructor",
+          "name": "__init__",
+          "signature": "__init__(self, **kwargs)"
+        },
+        {
+          "kind": "async-method",
+          "name": "get_dashboard",
+          "signature": "get_dashboard(self) -> DASHBOARD_RESPONSE"
+        },
+        {
+          "kind": "async-method",
+          "name": "list_connections",
+          "signature": "list_connections(self, req: Optional[LIST_PAGE_REQUEST]=None) -> LIST_CONNECTIONS_RESPONSE"
+        },
+        {
+          "kind": "async-method",
+          "name": "list_tasks",
+          "signature": "list_tasks(self, req: Optional[LIST_PAGE_REQUEST]=None) -> LIST_TASKS_RESPONSE"
+        }
+      ],
+      "source_file": "mixins/dashboard.py"
+    },
+    {
+      "name": "StoreMixin",
+      "public_members": [],
+      "public_methods": [
+        {
+          "kind": "constructor",
+          "name": "__init__",
+          "signature": "__init__(self, **kwargs)"
+        },
+        {
+          "kind": "async-method",
+          "name": "fs_open",
+          "signature": "fs_open(self, path: str, mode: str='r') -> Dict[str, Any]"
+        },
+        {
+          "kind": "async-method",
+          "name": "fs_read",
+          "signature": "fs_read(self, handle: str, offset: int=0, length: int=4194304) -> bytes"
+        },
+        {
+          "kind": "async-method",
+          "name": "fs_write",
+          "signature": "fs_write(self, handle: str, data: bytes) -> int"
+        },
+        {
+          "kind": "async-method",
+          "name": "fs_close",
+          "signature": "fs_close(self, handle: str, mode: str='r') -> None"
+        },
+        {
+          "kind": "async-method",
+          "name": "fs_delete",
+          "signature": "fs_delete(self, path: str) -> None"
+        },
+        {
+          "kind": "async-method",
+          "name": "fs_list_dir",
+          "signature": "fs_list_dir(self, path: str='') -> Dict[str, Any]"
+        },
+        {
+          "kind": "async-method",
+          "name": "fs_mkdir",
+          "signature": "fs_mkdir(self, path: str) -> None"
+        },
+        {
+          "kind": "async-method",
+          "name": "fs_rmdir",
+          "signature": "fs_rmdir(self, path: str, *, recursive: bool=False) -> None"
+        },
+        {
+          "kind": "async-method",
+          "name": "fs_stat",
+          "signature": "fs_stat(self, path: str) -> Dict[str, Any]"
+        },
+        {
+          "kind": "async-method",
+          "name": "fs_rename",
+          "signature": "fs_rename(self, old_path: str, new_path: str) -> None"
+        },
+        {
+          "kind": "async-method",
+          "name": "fs_get_url",
+          "signature": "fs_get_url(self, path: str, expires_in: int=3600, download_name: str=None) -> str"
+        },
+        {
+          "kind": "async-method",
+          "name": "fs_read_string",
+          "signature": "fs_read_string(self, path: str, encoding: str='utf-8') -> str"
+        },
+        {
+          "kind": "async-method",
+          "name": "fs_write_string",
+          "signature": "fs_write_string(self, path: str, text: str, encoding: str='utf-8') -> None"
+        },
+        {
+          "kind": "async-method",
+          "name": "fs_read_json",
+          "signature": "fs_read_json(self, path: str) -> Any"
+        },
+        {
+          "kind": "async-method",
+          "name": "fs_write_json",
+          "signature": "fs_write_json(self, path: str, obj: Any) -> None"
+        },
+        {
+          "kind": "async-method",
+          "name": "save_template",
+          "signature": "save_template(self, template_id: str, pipeline: Dict[str, Any]) -> None"
+        },
+        {
+          "kind": "async-method",
+          "name": "get_template",
+          "signature": "get_template(self, template_id: str) -> Dict[str, Any]"
+        },
+        {
+          "kind": "async-method",
+          "name": "delete_template",
+          "signature": "delete_template(self, template_id: str) -> None"
+        },
+        {
+          "kind": "async-method",
+          "name": "get_all_templates",
+          "signature": "get_all_templates(self) -> Dict[str, Any]"
+        },
+        {
+          "kind": "async-method",
+          "name": "save_log",
+          "signature": "save_log(self, project_id: str, source: str, contents: Dict[str, Any]) -> str"
+        },
+        {
+          "kind": "async-method",
+          "name": "get_log",
+          "signature": "get_log(self, project_id: str, name: str) -> Dict[str, Any]"
+        },
+        {
+          "kind": "async-method",
+          "name": "delete_log",
+          "signature": "delete_log(self, project_id: str, name: str) -> None"
+        },
+        {
+          "kind": "async-method",
+          "name": "list_logs",
+          "signature": "list_logs(self, project_id: str, source: Optional[str]=None) -> list[dict]"
+        }
+      ],
+      "source_file": "mixins/store.py"
+    },
+    {
+      "name": "DatabaseDialect",
+      "public_members": [
+        "MYSQL",
+        "NEO4J",
+        "POSTGRES"
+      ],
+      "public_methods": [],
+      "source_file": "database.py"
+    },
+    {
+      "name": "DatabaseApi",
+      "public_members": [],
+      "public_methods": [
+        {
+          "kind": "constructor",
+          "name": "__init__",
+          "signature": "__init__(self, client: 'RocketRideClient') -> None"
+        },
+        {
+          "kind": "async-method",
+          "name": "query",
+          "signature": "query(self, *, token: str, sql: str, node_id: str='') -> Dict[str, Any]"
+        },
+        {
+          "kind": "async-method",
+          "name": "dialect",
+          "signature": "dialect(self, *, token: str, node_id: str='') -> DatabaseDialect"
+        }
+      ],
+      "source_file": "database.py"
+    },
+    {
+      "name": "DeployApi",
+      "public_members": [],
+      "public_methods": [
+        {
+          "kind": "constructor",
+          "name": "__init__",
+          "signature": "__init__(self, client: RocketRideClient) -> None"
+        },
+        {
+          "kind": "async-method",
+          "name": "add",
+          "signature": "add(self, pipeline: PipelineConfig, *, schedule: str | None=None) -> DeploymentRecord"
+        },
+        {
+          "kind": "async-method",
+          "name": "remove",
+          "signature": "remove(self, project_id: str) -> None"
+        },
+        {
+          "kind": "async-method",
+          "name": "list",
+          "signature": "list(self) -> list[DeploymentRecord]"
+        },
+        {
+          "kind": "async-method",
+          "name": "status",
+          "signature": "status(self, project_id: str) -> DeploymentRecord"
+        },
+        {
+          "kind": "async-method",
+          "name": "update",
+          "signature": "update(self, project_id: str, *, pipeline: PipelineConfig | None=None, schedule: str | None=None) -> None"
+        }
+      ],
+      "source_file": "deploy.py"
+    },
+    {
+      "name": "LogApi",
+      "public_members": [],
+      "public_methods": [
+        {
+          "kind": "constructor",
+          "name": "__init__",
+          "signature": "__init__(self, client: RocketRideClient) -> None"
+        },
+        {
+          "kind": "method",
+          "name": "open_event_stream",
+          "signature": "open_event_stream(self, project_id: str, source: str, run_kind: LogRunKind) -> LogEventStream"
+        },
+        {
+          "kind": "async-method",
+          "name": "chapters",
+          "signature": "chapters(self, project_id: str, source: str, run_kind: LogRunKind) -> LogChaptersResult"
+        },
+        {
+          "kind": "async-method",
+          "name": "read",
+          "signature": "read(self, project_id: str, source: str, run_kind: LogRunKind, *, from_seq: Optional[int]=None, to_seq: Optional[int]=None, from_time: Optional[float]=None, to_time: Optional[float]=None, to_segment: Optional[int]=None, cursor: Optional[int]=None, max_events: Optional[int]=None, max_bytes: Optional[int]=None, types: Optional[List[str]]=None) -> LogReadResult"
+        },
+        {
+          "kind": "async-method",
+          "name": "segment",
+          "signature": "segment(self, project_id: str, source: str, run_kind: LogRunKind, segment: int, *, offset: int=0, max_bytes: Optional[int]=None) -> LogSegmentResult"
+        },
+        {
+          "kind": "async-method",
+          "name": "delete",
+          "signature": "delete(self, project_id: str, source: str, run_kind: LogRunKind, *, before_time: Optional[float]=None, all: bool=False) -> LogDeleteResult"
+        }
+      ],
+      "source_file": "log.py"
+    }
+  ],
+  "package": {
+    "name": "rocketride",
+    "verification": {
+      "kind": "isolated-source-install",
+      "source_commit": "b6a7bb5939900fe40a092a24276566bd12c7f5ed"
+    },
+    "verified_installed_version": "1.3.0",
+    "version": "1.3.0"
+  },
+  "scope": "Public RocketRide client, Question/chat framing, data pipe, execution/visibility/store mixins, deploy/database/log namespaces, and pipeline/service/config/result types relevant to skills.",
+  "snapshot_version": 1,
+  "source": {
+    "commit": "b6a7bb5939900fe40a092a24276566bd12c7f5ed",
+    "ref": "origin/feat/http-mcp",
+    "repository": "rocketride-org/rocketride-server"
+  },
+  "types": [
+    {
+      "fields": [
+        {
+          "name": "auth",
+          "required": false,
+          "type": "str"
+        },
+        {
+          "name": "uri",
+          "required": false,
+          "type": "str"
+        },
+        {
+          "name": "env",
+          "required": false,
+          "type": "dict[str, str]"
+        },
+        {
+          "name": "on_event",
+          "required": false,
+          "type": "EventCallback"
+        },
+        {
+          "name": "on_connected",
+          "required": false,
+          "type": "ConnectCallback"
+        },
+        {
+          "name": "on_connect_error",
+          "required": false,
+          "type": "ConnectErrorCallback"
+        },
+        {
+          "name": "on_disconnected",
+          "required": false,
+          "type": "DisconnectCallback"
+        },
+        {
+          "name": "on_protocol_message",
+          "required": false,
+          "type": "Callable[[str], None]"
+        },
+        {
+          "name": "on_debug_message",
+          "required": false,
+          "type": "Callable[[str], None]"
+        },
+        {
+          "name": "module",
+          "required": false,
+          "type": "str"
+        },
+        {
+          "name": "persist",
+          "required": false,
+          "type": "bool"
+        },
+        {
+          "name": "request_timeout",
+          "required": false,
+          "type": "float"
+        },
+        {
+          "name": "max_retry_time",
+          "required": false,
+          "type": "float"
+        }
+      ],
+      "kind": "typed-dict",
+      "name": "RocketRideClientConfig",
+      "source_file": "types/client.py"
+    },
+    {
+      "fields": [
+        {
+          "name": "lane",
+          "required": true,
+          "type": "str"
+        },
+        {
+          "name": "from",
+          "required": true,
+          "type": "str"
+        }
+      ],
+      "kind": "typed-dict",
+      "name": "PipelineInputConnection",
+      "source_file": "types/pipeline.py"
+    },
+    {
+      "fields": [
+        {
+          "name": "classType",
+          "required": true,
+          "type": "str"
+        },
+        {
+          "name": "from",
+          "required": true,
+          "type": "str"
+        }
+      ],
+      "kind": "typed-dict",
+      "name": "PipelineControlConnection",
+      "source_file": "types/pipeline.py"
+    },
+    {
+      "fields": [
+        {
+          "name": "id",
+          "required": false,
+          "type": "str"
+        },
+        {
+          "name": "provider",
+          "required": false,
+          "type": "str"
+        },
+        {
+          "name": "config",
+          "required": false,
+          "type": "dict[str, Any]"
+        },
+        {
+          "name": "name",
+          "required": false,
+          "type": "str"
+        },
+        {
+          "name": "description",
+          "required": false,
+          "type": "str"
+        },
+        {
+          "name": "ui",
+          "required": false,
+          "type": "dict[str, Any]"
+        },
+        {
+          "name": "input",
+          "required": false,
+          "type": "list[PipelineInputConnection]"
+        },
+        {
+          "name": "control",
+          "required": false,
+          "type": "list[PipelineControlConnection]"
+        }
+      ],
+      "kind": "typed-dict",
+      "name": "PipelineComponent",
+      "source_file": "types/pipeline.py"
+    },
+    {
+      "fields": [
+        {
+          "name": "description",
+          "required": false,
+          "type": "str"
+        },
+        {
+          "name": "version",
+          "required": false,
+          "type": "int"
+        },
+        {
+          "name": "components",
+          "required": false,
+          "type": "list[PipelineComponent]"
+        },
+        {
+          "name": "source",
+          "required": false,
+          "type": "Optional[str]"
+        },
+        {
+          "name": "project_id",
+          "required": false,
+          "type": "str"
+        },
+        {
+          "name": "viewport",
+          "required": false,
+          "type": "dict[str, Any]"
+        },
+        {
+          "name": "docRevision",
+          "required": false,
+          "type": "int"
+        },
+        {
+          "name": "isLocked",
+          "required": false,
+          "type": "bool"
+        },
+        {
+          "name": "snapToGrid",
+          "required": false,
+          "type": "bool"
+        },
+        {
+          "name": "snapGridSize",
+          "required": false,
+          "type": "list[int]"
+        },
+        {
+          "name": "editorMode",
+          "required": false,
+          "type": "str"
+        }
+      ],
+      "kind": "typed-dict",
+      "name": "PipelineConfig",
+      "source_file": "types/pipeline.py"
+    },
+    {
+      "fields": [
+        {
+          "name": "schema",
+          "required": true,
+          "type": "Dict[str, Any]"
+        },
+        {
+          "name": "ui",
+          "required": true,
+          "type": "Dict[str, Any]"
+        }
+      ],
+      "kind": "typed-dict",
+      "name": "SERVICE_SECTION",
+      "source_file": "types/service.py"
+    },
+    {
+      "fields": [
+        {
+          "name": "description",
+          "required": false,
+          "type": "str"
+        },
+        {
+          "name": "min",
+          "required": false,
+          "type": "int"
+        },
+        {
+          "name": "max",
+          "required": false,
+          "type": "int"
+        }
+      ],
+      "kind": "typed-dict",
+      "name": "SERVICE_INVOKE_SLOT",
+      "source_file": "types/service.py"
+    },
+    {
+      "fields": [
+        {
+          "name": "lane",
+          "required": false,
+          "type": "str"
+        },
+        {
+          "name": "output",
+          "required": false,
+          "type": "List[Dict[str, str]]"
+        }
+      ],
+      "kind": "typed-dict",
+      "name": "SERVICE_INPUT_LANE",
+      "source_file": "types/service.py"
+    },
+    {
+      "fields": [
+        {
+          "name": "title",
+          "required": false,
+          "type": "str"
+        },
+        {
+          "name": "protocol",
+          "required": false,
+          "type": "str"
+        },
+        {
+          "name": "prefix",
+          "required": false,
+          "type": "str"
+        },
+        {
+          "name": "plans",
+          "required": false,
+          "type": "Optional[List[str]]"
+        },
+        {
+          "name": "capabilities",
+          "required": false,
+          "type": "int"
+        },
+        {
+          "name": "classType",
+          "required": false,
+          "type": "List[str]"
+        },
+        {
+          "name": "actions",
+          "required": false,
+          "type": "int"
+        },
+        {
+          "name": "description",
+          "required": false,
+          "type": "str"
+        },
+        {
+          "name": "lanes",
+          "required": false,
+          "type": "Dict[str, List[str]]"
+        },
+        {
+          "name": "input",
+          "required": false,
+          "type": "List[SERVICE_INPUT_LANE]"
+        },
+        {
+          "name": "invoke",
+          "required": false,
+          "type": "Dict[str, SERVICE_INVOKE_SLOT]"
+        },
+        {
+          "name": "tile",
+          "required": false,
+          "type": "Dict[str, Any]"
+        },
+        {
+          "name": "icon",
+          "required": false,
+          "type": "str"
+        },
+        {
+          "name": "documentation",
+          "required": false,
+          "type": "str"
+        }
+      ],
+      "kind": "typed-dict",
+      "name": "SERVICE_DEFINITION",
+      "source_file": "types/service.py"
+    },
+    {
+      "fields": [
+        {
+          "name": "services",
+          "required": true,
+          "type": "Dict[str, SERVICE_DEFINITION]"
+        }
+      ],
+      "kind": "typed-dict",
+      "name": "SERVICES_RESPONSE",
+      "source_file": "types/service.py"
+    },
+    {
+      "fields": [
+        {
+          "name": "message",
+          "required": false,
+          "type": "str"
+        },
+        {
+          "name": "id",
+          "required": false,
+          "type": "str"
+        }
+      ],
+      "kind": "typed-dict",
+      "name": "VALIDATION_ERROR",
+      "source_file": "types/service.py"
+    },
+    {
+      "fields": [
+        {
+          "name": "errors",
+          "required": false,
+          "type": "List[VALIDATION_ERROR]"
+        },
+        {
+          "name": "warnings",
+          "required": false,
+          "type": "List[VALIDATION_ERROR]"
+        }
+      ],
+      "kind": "typed-dict",
+      "name": "VALIDATION_RESULT",
+      "source_file": "types/service.py"
+    },
+    {
+      "fields": [
+        {
+          "name": "name",
+          "required": false,
+          "type": "str"
+        },
+        {
+          "name": "path",
+          "required": false,
+          "type": "str"
+        },
+        {
+          "name": "objectId",
+          "required": false,
+          "type": "str"
+        },
+        {
+          "name": "result_types",
+          "required": false,
+          "type": "Optional[Dict[str, str]]"
+        }
+      ],
+      "kind": "typed-dict",
+      "name": "PIPELINE_RESULT",
+      "source_file": "types/data.py"
+    },
+    {
+      "fields": [
+        {
+          "name": "action",
+          "required": false,
+          "type": "Literal['open', 'write', 'close', 'complete', 'error']"
+        },
+        {
+          "name": "filepath",
+          "required": false,
+          "type": "str"
+        },
+        {
+          "name": "bytes_sent",
+          "required": false,
+          "type": "int"
+        },
+        {
+          "name": "file_size",
+          "required": false,
+          "type": "int"
+        },
+        {
+          "name": "upload_time",
+          "required": false,
+          "type": "float"
+        },
+        {
+          "name": "result",
+          "required": false,
+          "type": "Optional[PIPELINE_RESULT]"
+        },
+        {
+          "name": "error",
+          "required": false,
+          "type": "Optional[str]"
+        }
+      ],
+      "kind": "typed-dict",
+      "name": "UPLOAD_RESULT",
+      "source_file": "types/data.py"
+    },
+    {
+      "fields": [
+        {
+          "name": "name",
+          "required": false,
+          "type": "str"
+        },
+        {
+          "name": "project_id",
+          "required": false,
+          "type": "str"
+        },
+        {
+          "name": "source",
+          "required": false,
+          "type": "str"
+        },
+        {
+          "name": "completed",
+          "required": false,
+          "type": "bool"
+        },
+        {
+          "name": "state",
+          "required": false,
+          "type": "int"
+        },
+        {
+          "name": "startTime",
+          "required": false,
+          "type": "float"
+        },
+        {
+          "name": "endTime",
+          "required": false,
+          "type": "float"
+        },
+        {
+          "name": "debuggerAttached",
+          "required": false,
+          "type": "bool"
+        },
+        {
+          "name": "status",
+          "required": false,
+          "type": "str"
+        },
+        {
+          "name": "warnings",
+          "required": false,
+          "type": "List[str]"
+        },
+        {
+          "name": "errors",
+          "required": false,
+          "type": "List[str]"
+        },
+        {
+          "name": "currentObject",
+          "required": false,
+          "type": "str"
+        },
+        {
+          "name": "currentSize",
+          "required": false,
+          "type": "int"
+        },
+        {
+          "name": "notes",
+          "required": false,
+          "type": "List[Union[str, dict]]"
+        },
+        {
+          "name": "totalSize",
+          "required": false,
+          "type": "int"
+        },
+        {
+          "name": "totalCount",
+          "required": false,
+          "type": "int"
+        },
+        {
+          "name": "completedSize",
+          "required": false,
+          "type": "int"
+        },
+        {
+          "name": "completedCount",
+          "required": false,
+          "type": "int"
+        },
+        {
+          "name": "failedSize",
+          "required": false,
+          "type": "int"
+        },
+        {
+          "name": "failedCount",
+          "required": false,
+          "type": "int"
+        },
+        {
+          "name": "wordsSize",
+          "required": false,
+          "type": "int"
+        },
+        {
+          "name": "wordsCount",
+          "required": false,
+          "type": "int"
+        },
+        {
+          "name": "rateSize",
+          "required": false,
+          "type": "int"
+        },
+        {
+          "name": "rateCount",
+          "required": false,
+          "type": "int"
+        },
+        {
+          "name": "serviceUp",
+          "required": false,
+          "type": "bool"
+        },
+        {
+          "name": "exitCode",
+          "required": false,
+          "type": "int"
+        },
+        {
+          "name": "exitMessage",
+          "required": false,
+          "type": "str"
+        },
+        {
+          "name": "pipeflow",
+          "required": false,
+          "type": "TASK_STATUS_FLOW"
+        },
+        {
+          "name": "metrics",
+          "required": false,
+          "type": "TASK_METRICS"
+        },
+        {
+          "name": "tokens",
+          "required": false,
+          "type": "TASK_TOKENS"
+        },
+        {
+          "name": "componentStats",
+          "required": false,
+          "type": "Dict[str, 'TASK_STATUS_COMPONENT_STAT']"
+        },
+        {
+          "name": "slowestDocs",
+          "required": false,
+          "type": "List['TASK_STATUS_SLOWEST_DOC']"
+        },
+        {
+          "name": "completionSeconds",
+          "required": false,
+          "type": "float"
+        },
+        {
+          "name": "idleSeconds",
+          "required": false,
+          "type": "float"
+        },
+        {
+          "name": "idleLongestSeconds",
+          "required": false,
+          "type": "float"
+        },
+        {
+          "name": "idleLongestAt",
+          "required": false,
+          "type": "float"
+        }
+      ],
+      "kind": "pydantic-model",
+      "name": "TASK_STATUS",
+      "source_file": "types/task.py"
+    }
+  ]
+}

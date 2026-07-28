@@ -14,29 +14,49 @@ design**, not from model intelligence.
    (cost before a run; publish before marketplace). Not a gate at every step (gate fatigue), not
    no gates (wallet burn). All gates inherit the "Waiting = STOP" discipline that drove node-skills
    gate blast-through from 32–45% → 0/24 across three models.
-3. **Reliability from rich-prose discipline + graceful tool degradation.** Every L-step has a
-   ladder: MCP tool → bundled SDK shim → offline file/lint. The skills work today and absorb the
-   MCP tools when they land, with no rewrite.
+3. **MCP is the single runtime authority; SDK knowledge is code/semantics only.** The lifecycle
+   runs on named MCP tools. The bundled catalog/schemas orient an agent offline but are never an
+   authoritative runtime fallback, and there is **no automatic SDK fallback** when a tool is
+   missing or errors — the skills surface the MCP failure and STOP. SDK parity is used only for
+   explicitly requested code generation, permitted SDK-only/fixture work, or semantic explanation.
 4. **Reuse the Skill-Bench harness, replace the rubrics.** The execution layer (lane.sh, driver.sh,
-   analyze.py, regression.sh) is domain-agnostic; only scenarios + scoring dimensions change.
+   analyze.py, regression.sh) is domain-agnostic; only scenarios + scoring dimensions change. The
+   MCP v1 host-evaluation corpus (`benchmarks/mcp-v1/`) adds live-host acceptance on top.
 
 The red-team pass initially failed the design and produced 12 must-fixes; all are folded in — most
 notably the **cost-approval gate (C.5)**, **multi-turn gate-state persistence**, the **mandatory
 re-validation loop**, **schema-fetch in the design phase** (catch lane mismatches before wiring),
 and **negative/failure examples**.
 
-## The three-layer + run model (maps to what the SDK actually exposes)
+## The lifecycle model (MCP tools ↔ the SDK behind them)
 
-| Layer | Purpose | SDK ground truth (`mixins/services.py` etc.) |
+Each step is a named MCP tool. The parity mapping (`contracts/mcp-sdk-parity.json`, mirrored into
+each skill's `references/sdk-parity.md`) records the SDK method the tool composes, so requested SDK
+code stays exact — but the tool, not the SDK, is what the skill calls at runtime.
+
+| Step | MCP tool | Composed SDK ground truth |
 |---|---|---|
-| L1 index | select + wire | `get_services()` → DAP `rrext_services`; cached as `.rocketride/services-catalog.json` |
-| L2 schema | configure | `get_service(name)` → one `SERVICE_DEFINITION` (incl. `Pipe.schema`) |
-| L3 validate | the compiler | `validate(pipeline)` → `{errors, warnings}` (native `validatePipeline`, real structural check) |
-| run | execute | `use()` → `send`/`chat`/`send_files` (inline result) → `get_task_status` poll |
+| discover + select | `list_components` | `get_services()` / `getServices()` (reshaped records) |
+| configure | `describe_component` | `get_service(name)` / `getService(name)` (one `SERVICE_DEFINITION`) |
+| validate (the compiler) | `validate_pipeline` | `validate(pipeline, source=…)` → `{errors, warnings}` |
+| execute | `run_pipeline` (+ `send_data`, `run_dropper_pipe`) | composes `use()`; returns a `task_token` (starting, not done) |
+| observe | `monitor`, `get_pipeline_trace` | bounded `get_task_status` poll; MCP-only FLOW-event trace |
 
-> These SDK methods exist today; they were just missing from the stale agent-facing API doc. The
-> `rrext_get_nodes` MCP resource is dead (no server handler) — discovery is `rrext_services`. The
-> obvious Tier-1 MCP work is to expose `rrext_services` + `rrext_validate` (+ async run) as tools.
+> `run_pipeline` returning a token is **starting**, not proof of completion — poll to terminal and
+> read the result. Raw file bytes never ride an MCP call: `run_dropper_pipe` returns an out-of-band
+> `upload_url`/`dropper_url`. An ambiguous monitor/result timeout is discovered, never re-sent.
+
+## Contracts and release gating
+
+The MCP surface, both SDK surfaces, and the parity/policy live in `contracts/` as deterministic,
+checksum-verified snapshots, byte-identical across this repo and `rocketride-node-skills`. They
+encode that **23 of 26 tools are registered in the pinned source snapshot** while the final live
+`tools/list` capture remains pending: `sql_query`, `graph_query`, and `vector_search` are
+release-gated pending final cloud-backed schemas, and `send_files` carries an unresolved
+store-relative-vs-server-local conflict that blocks release. `tools/validate-contracts.py --release`
+enforces the final gates and fails by design until all 26 tools, the query schemas, and live
+`send_files` proof land. Legacy pre-MCP bodies are preserved on `legacy/pre-http-mcp` with a frozen
+RED baseline in `benchmarks/mcp-v1/`.
 
 ## The forcing functions
 Canonical numbered list in `skills/rocketride-building-pipelines/GATE_PROTOCOL.md` (the single
@@ -54,6 +74,8 @@ visible lie; bounded per-phase context; few-shot + negative examples; one hard S
 model-independent.
 
 ## Status
-Skills + reference + examples + shims complete and self-validated (the local validator passes all
-3 worked examples and catches planted errors). Skill-Bench port + cross-model brutal-test pass in
-`benchmarks/`. Packaging for Claude `.mcpb` / Cursor and ChatGPT/goose translations are deferred.
+**MCP v1 release candidate — not shipped.** Skills, generated references, examples, and the
+checksum-verified contracts are complete and statically validated (`tools/validate-skills.py`,
+`tools/validate-contracts.py`, `tools/verify-sdk-examples.py`); Skill-Bench and the MCP v1 host
+evaluations exercise them. `v1.0.0` / main promotion waits on all 26 tools, final query schemas,
+live `send_files` proof, full live acceptance, and green CI + host checks + review.

@@ -1,0 +1,257 @@
+{
+  "execution_policy": {
+    "authority": "MCP for every capability it exposes",
+    "automatic_sdk_fallback": false,
+    "direct_sdk_allowed_only_for": [
+      "explicit Python or TypeScript SDK code requests",
+      "node-test fixture setup or an API unavailable through MCP",
+      "tasks specifically about an SDK-only capability"
+    ]
+  },
+  "sdk_versions": {
+    "python": "1.3.0",
+    "typescript": "1.3.0"
+  },
+  "snapshot_version": 1,
+  "source": {
+    "commit": "b6a7bb5939900fe40a092a24276566bd12c7f5ed",
+    "ref": "origin/feat/http-mcp",
+    "repository": "rocketride-org/rocketride-server"
+  },
+  "tools": [
+    {
+      "classification": "composed",
+      "distinction": "MCP reshapes the services dictionary into stable name/category/summary records.",
+      "group": "introspection",
+      "mcp_tool": "list_components",
+      "python": "await client.get_services()",
+      "release_state": "registered",
+      "typescript": "await client.getServices()"
+    },
+    {
+      "classification": "normalized-direct",
+      "distinction": "MCP adds ok/error normalization around one engine service definition.",
+      "group": "introspection",
+      "mcp_tool": "describe_component",
+      "python": "await client.get_service(name)",
+      "release_state": "registered",
+      "typescript": "await client.getService(name)"
+    },
+    {
+      "classification": "normalized-direct",
+      "distinction": "Python accepts positional pipeline plus keyword source; TypeScript accepts one options object. MCP also loads/unwraps a pipeline object.",
+      "group": "introspection",
+      "mcp_tool": "validate_pipeline",
+      "python": "await client.validate(pipeline, source=source)",
+      "release_state": "registered",
+      "typescript": "await client.validate({ pipeline, source })"
+    },
+    {
+      "classification": "mcp-synthesized",
+      "distinction": "No SDK method exists. MCP parses the pipeline and best-effort enriches each provider through get_service/getService.",
+      "group": "introspection",
+      "mcp_tool": "describe_pipeline",
+      "python": null,
+      "release_state": "registered",
+      "typescript": null
+    },
+    {
+      "classification": "composed",
+      "distinction": "MCP owns task-token registration, 120-second seam bounds, normalized errors, optional initial send, and FLOW subscription.",
+      "group": "execution",
+      "mcp_tool": "run_pipeline",
+      "python": "await client.use(pipeline=pipeline, pipelineTraceLevel='full')",
+      "release_state": "registered",
+      "typescript": "await client.use({ pipeline, pipelineTraceLevel: 'full' })"
+    },
+    {
+      "classification": "mcp-composed",
+      "distinction": "No direct SDK method. MCP composes use() with task/public-token URL construction for out-of-band raw-byte ingress.",
+      "group": "execution",
+      "mcp_tool": "run_dropper_pipe",
+      "python": null,
+      "release_state": "registered",
+      "typescript": null
+    },
+    {
+      "classification": "normalized-direct",
+      "distinction": "MCP accepts only an inline string and normalizes result/timeouts; SDK send also accepts raw bytes/Uint8Array and data-pipe options.",
+      "group": "execution",
+      "mcp_tool": "send_data",
+      "python": "await client.send(task_token, input_string)",
+      "release_state": "registered",
+      "typescript": "await client.send(taskToken, inputString)"
+    },
+    {
+      "classification": "normalized-direct",
+      "distinction": "MCP also removes the token from its process-local task registry.",
+      "group": "execution",
+      "mcp_tool": "terminate",
+      "python": "await client.terminate(task_token)",
+      "release_state": "registered",
+      "typescript": "await client.terminate(taskToken)"
+    },
+    {
+      "classification": "semantic-conflict",
+      "distinction": "The approved MCP contract says store-relative references; both public SDKs upload caller-local content. Current MCP code forwards strings into Python send_files(), which checks local filesystem paths. Live proof is required before release.",
+      "group": "ingestion",
+      "mcp_tool": "send_files",
+      "python": "await client.send_files(local_paths, task_token)",
+      "release_state": "registered",
+      "typescript": "await client.sendFiles(fileObjects, taskToken)"
+    },
+    {
+      "classification": "composed",
+      "distinction": "MCP performs bounded repeated polling and returns a normalized terminal/non-terminal snapshot; neither SDK has this bounded monitor method.",
+      "group": "visibility",
+      "mcp_tool": "monitor",
+      "python": "await client.get_task_status(task_token)",
+      "release_state": "registered",
+      "typescript": "await client.getTaskStatus(taskToken)"
+    },
+    {
+      "classification": "normalized-direct",
+      "distinction": "MCP uses the server-authoritative task seam and returns a simple tasks list/count; public SDK list methods use their documented list response envelope.",
+      "group": "visibility",
+      "mcp_tool": "list_running_pipelines",
+      "python": "await client.list_tasks()",
+      "release_state": "registered",
+      "typescript": "await client.listTasks()"
+    },
+    {
+      "classification": "mcp-only",
+      "distinction": "There is no SDK pull method. MCP subscribes to push-only FLOW events, buffers at most 32 tokens/500 events each, and pages with since/cursor.",
+      "group": "visibility",
+      "mcp_tool": "get_pipeline_trace",
+      "python": "await client.add_monitor({'token': task_token}, ['flow'])",
+      "release_state": "registered",
+      "typescript": "await client.addMonitor({ token: taskToken }, ['flow'])"
+    },
+    {
+      "classification": "normalized-direct",
+      "distinction": "MCP exposes only text reads from the approved read-only store subset.",
+      "group": "store",
+      "mcp_tool": "store_read",
+      "python": "await client.fs_read_string(path)",
+      "release_state": "registered",
+      "typescript": "await client.fsReadString(path)"
+    },
+    {
+      "classification": "normalized-direct",
+      "distinction": "The empty path lists the account-store root.",
+      "group": "store",
+      "mcp_tool": "store_list",
+      "python": "await client.fs_list_dir(path)",
+      "release_state": "registered",
+      "typescript": "await client.fsListDir(path)"
+    },
+    {
+      "classification": "normalized-direct",
+      "distinction": "MCP preserves the SDK metadata result and normalizes errors.",
+      "group": "store",
+      "mcp_tool": "store_stat",
+      "python": "await client.fs_stat(path)",
+      "release_state": "registered",
+      "typescript": "await client.fsStat(path)"
+    },
+    {
+      "classification": "normalized-direct",
+      "distinction": "Returned signed URLs are sensitive out-of-band credentials.",
+      "group": "store",
+      "mcp_tool": "store_get_url",
+      "python": "await client.fs_get_url(path, expires_in=3600, download_name=name)",
+      "release_state": "registered",
+      "typescript": "await client.fsGetUrl(path, 3600, name)"
+    },
+    {
+      "classification": "normalized-direct",
+      "distinction": "MCP accepts inline pipeline/local-engine filepath and adds the skill approval boundary.",
+      "group": "templates",
+      "mcp_tool": "save_template",
+      "python": "await client.save_template(template_id, pipeline)",
+      "release_state": "registered",
+      "typescript": "await client.saveTemplate({ templateId, pipeline })"
+    },
+    {
+      "classification": "renamed-direct",
+      "distinction": "The MCP verb is load while both SDK methods are named get.",
+      "group": "templates",
+      "mcp_tool": "load_template",
+      "python": "await client.get_template(template_id)",
+      "release_state": "registered",
+      "typescript": "await client.getTemplate({ templateId })"
+    },
+    {
+      "classification": "normalized-direct",
+      "distinction": "MCP accepts inline pipeline/local-engine filepath and adds the skill approval boundary.",
+      "group": "deployments",
+      "mcp_tool": "deploy_add",
+      "python": "await client.deploy.add(pipeline, schedule=schedule)",
+      "release_state": "registered",
+      "typescript": "await client.deploy.add(pipeline, { schedule })"
+    },
+    {
+      "classification": "normalized-direct",
+      "distinction": "Read-only deployment discovery; distinct from running tasks.",
+      "group": "deployments",
+      "mcp_tool": "deploy_list",
+      "python": "await client.deploy.list()",
+      "release_state": "registered",
+      "typescript": "await client.deploy.list()"
+    },
+    {
+      "classification": "normalized-direct",
+      "distinction": "Project identifiers use snake_case in MCP/Python variables and camelCase in TypeScript variables.",
+      "group": "deployments",
+      "mcp_tool": "deploy_status",
+      "python": "await client.deploy.status(project_id)",
+      "release_state": "registered",
+      "typescript": "await client.deploy.status(projectId)"
+    },
+    {
+      "classification": "normalized-direct",
+      "distinction": "Destructive removal requires exact-target confirmation in the skill workflow.",
+      "group": "deployments",
+      "mcp_tool": "deploy_remove",
+      "python": "await client.deploy.remove(project_id)",
+      "release_state": "registered",
+      "typescript": "await client.deploy.remove(projectId)"
+    },
+    {
+      "classification": "normalized-direct",
+      "distinction": "MCP accepts pipeline and/or schedule and adds the skill approval boundary.",
+      "group": "deployments",
+      "mcp_tool": "deploy_update",
+      "python": "await client.deploy.update(project_id, pipeline=pipeline, schedule=schedule)",
+      "release_state": "registered",
+      "typescript": "await client.deploy.update(projectId, { pipeline, schedule })"
+    },
+    {
+      "classification": "release-gated-unconfirmed",
+      "distinction": "Final cloud-backed mapping and schema are absent. client.database.query is not authority for the future MCP tool.",
+      "group": "query",
+      "mcp_tool": "sql_query",
+      "python": null,
+      "release_state": "release-gated",
+      "typescript": null
+    },
+    {
+      "classification": "release-gated-unconfirmed",
+      "distinction": "Final cloud-backed mapping and schema are absent. Do not reuse the removed implementation or infer a direct SDK equivalent.",
+      "group": "query",
+      "mcp_tool": "graph_query",
+      "python": null,
+      "release_state": "release-gated",
+      "typescript": null
+    },
+    {
+      "classification": "release-gated-unconfirmed",
+      "distinction": "No final MCP schema or public SDK equivalent exists in the approved source.",
+      "group": "query",
+      "mcp_tool": "vector_search",
+      "python": null,
+      "release_state": "release-gated",
+      "typescript": null
+    }
+  ]
+}

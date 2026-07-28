@@ -1,0 +1,925 @@
+{
+  "classes": [
+    {
+      "name": "DataPipe",
+      "public_members": [
+        {
+          "kind": "constructor",
+          "name": "constructor",
+          "signature": "constructor(client: RocketRideClient, token: string, objinfo: Record<string, unknown> = {}, mimeType = 'application/octet-stream', provider?: string, onSSE?: (type: string, data: Record<string, unknown>) => Promise<void>)"
+        },
+        {
+          "kind": "getter",
+          "name": "isOpened",
+          "signature": "get isOpened(): boolean"
+        },
+        {
+          "kind": "getter",
+          "name": "pipeId",
+          "signature": "get pipeId(): number | undefined"
+        },
+        {
+          "kind": "async-method",
+          "name": "open",
+          "signature": "async open(): Promise<DataPipe>"
+        },
+        {
+          "kind": "async-method",
+          "name": "write",
+          "signature": "async write(buffer: Uint8Array): Promise<void>"
+        },
+        {
+          "kind": "async-method",
+          "name": "close",
+          "signature": "async close(): Promise<PIPELINE_RESULT | undefined>"
+        },
+        {
+          "kind": "async-method",
+          "name": "tool",
+          "signature": "async tool<T = any>(tool: string, nodeId = '', input: Record<string, unknown> = {}): Promise<T>"
+        }
+      ],
+      "source_file": "client.ts"
+    },
+    {
+      "name": "RocketRideClient",
+      "public_members": [
+        {
+          "kind": "constructor",
+          "name": "constructor",
+          "signature": "constructor(config: RocketRideClientConfig = {})"
+        },
+        {
+          "kind": "method",
+          "name": "normalizeUri",
+          "signature": "public static normalizeUri(uri: string): string"
+        },
+        {
+          "kind": "async-method",
+          "name": "getServerInfo",
+          "signature": "public static async getServerInfo(uri: string, timeout?: number): Promise<ServerInfoResult>"
+        },
+        {
+          "kind": "async-method",
+          "name": "attach",
+          "signature": "async attach(uri?: string, options?: { timeout?: number }): Promise<void>"
+        },
+        {
+          "kind": "async-method",
+          "name": "detach",
+          "signature": "async detach(): Promise<void>"
+        },
+        {
+          "kind": "method",
+          "name": "isAttached",
+          "signature": "isAttached(): boolean"
+        },
+        {
+          "kind": "async-method",
+          "name": "login",
+          "signature": "async login( credential?: string | { code: string; verifier: string; redirectUri: string }, options?: { uri?: string; timeout?: number }, ): Promise<ConnectResult>"
+        },
+        {
+          "kind": "async-method",
+          "name": "logout",
+          "signature": "async logout(): Promise<void>"
+        },
+        {
+          "kind": "method",
+          "name": "isAuthenticated",
+          "signature": "isAuthenticated(): boolean"
+        },
+        {
+          "kind": "method",
+          "name": "isConnected",
+          "signature": "isConnected(): boolean"
+        },
+        {
+          "kind": "async-method",
+          "name": "connect",
+          "signature": "async connect(credential?: string | { code: string; verifier: string; redirectUri: string }, options?: { uri?: string; timeout?: number }): Promise<ConnectResult>"
+        },
+        {
+          "kind": "method",
+          "name": "getAccountInfo",
+          "signature": "getAccountInfo(): ConnectResult | undefined"
+        },
+        {
+          "kind": "method",
+          "name": "getOrgId",
+          "signature": "getOrgId(): string | undefined"
+        },
+        {
+          "kind": "async-method",
+          "name": "disconnect",
+          "signature": "async disconnect(): Promise<void>"
+        },
+        {
+          "kind": "method",
+          "name": "setEnv",
+          "signature": "setEnv(env: Record<string, string>): void"
+        },
+        {
+          "kind": "async-method",
+          "name": "ping",
+          "signature": "async ping(token?: string): Promise<void>"
+        },
+        {
+          "kind": "async-method",
+          "name": "validate",
+          "signature": "async validate(options: { pipeline: PipelineConfig | Record<string, unknown>; source?: string }): Promise<ValidationResult>"
+        },
+        {
+          "kind": "async-method",
+          "name": "use",
+          "signature": "async use( options: { token?: string; filepath?: string; pipeline?: PipelineConfig; source?: string; threads?: number; useExisting?: boolean; args?: string[]; ttl?: number; pipelineTraceLevel?: 'none' | 'metadata' | 'summary' | 'full'; name?: string; env?: Record<string, string>; teamId?: string; } = {} ): Promise<Record<string, unknown> & { token: string }>"
+        },
+        {
+          "kind": "async-method",
+          "name": "terminate",
+          "signature": "async terminate(token: string): Promise<void>"
+        },
+        {
+          "kind": "async-method",
+          "name": "restart",
+          "signature": "async restart(options: { token?: string; projectId: string; source: string; pipeline: Record<string, unknown> }): Promise<void>"
+        },
+        {
+          "kind": "async-method",
+          "name": "getTaskStatus",
+          "signature": "async getTaskStatus(token: string, options?: { timeout?: number | false }): Promise<TASK_STATUS>"
+        },
+        {
+          "kind": "async-method",
+          "name": "getTaskToken",
+          "signature": "async getTaskToken(options: { projectId: string; source: string }): Promise<string | undefined>"
+        },
+        {
+          "kind": "async-method",
+          "name": "getTaskPipeline",
+          "signature": "async getTaskPipeline(token: string): Promise<Record<string, unknown> | undefined>"
+        },
+        {
+          "kind": "async-method",
+          "name": "pipe",
+          "signature": "async pipe(token: string, objinfo: Record<string, unknown> = {}, mimeType?: string, provider?: string, onSSE?: (type: string, data: Record<string, unknown>) => Promise<void>): Promise<DataPipe>"
+        },
+        {
+          "kind": "async-method",
+          "name": "send",
+          "signature": "async send(token: string, data: string | Uint8Array, objinfo: Record<string, unknown> = {}, mimetype?: string, onSSE?: (type: string, data: Record<string, unknown>) => Promise<void>): Promise<PIPELINE_RESULT | undefined>"
+        },
+        {
+          "kind": "async-method",
+          "name": "sendFiles",
+          "signature": "async sendFiles( files: Array<{ file: File; objinfo?: Record<string, unknown>; mimetype?: string; }>, token: string ): Promise<UPLOAD_RESULT[]>"
+        },
+        {
+          "kind": "async-method",
+          "name": "chat",
+          "signature": "async chat(options: { token: string; question: Question; onSSE?: (type: string, data: Record<string, unknown>) => Promise<void> }): Promise<PIPELINE_RESULT>"
+        },
+        {
+          "kind": "async-method",
+          "name": "onEvent",
+          "signature": "async onEvent(message: DAPMessage): Promise<void>"
+        },
+        {
+          "kind": "async-method",
+          "name": "onConnectError",
+          "signature": "async onConnectError(error: Error): Promise<void>"
+        },
+        {
+          "kind": "async-method",
+          "name": "onConnected",
+          "signature": "async onConnected(connectionInfo: string): Promise<void>"
+        },
+        {
+          "kind": "async-method",
+          "name": "onDisconnected",
+          "signature": "async onDisconnected(reason: string, hasError: boolean): Promise<void>"
+        },
+        {
+          "kind": "async-method",
+          "name": "setEvents",
+          "signature": "async setEvents(token: string, eventTypes: string[], pipeId?: number): Promise<void>"
+        },
+        {
+          "kind": "async-method",
+          "name": "addMonitor",
+          "signature": "async addMonitor(key: MonitorKey, types: string[]): Promise<void>"
+        },
+        {
+          "kind": "async-method",
+          "name": "removeMonitor",
+          "signature": "async removeMonitor(key: MonitorKey, types: string[]): Promise<void>"
+        },
+        {
+          "kind": "async-method",
+          "name": "clearAllMonitors",
+          "signature": "async clearAllMonitors(): Promise<void>"
+        },
+        {
+          "kind": "async-method",
+          "name": "identify",
+          "signature": "async identify(clientName: string): Promise<void>"
+        },
+        {
+          "kind": "async-method",
+          "name": "saveTemplate",
+          "signature": "async saveTemplate(options: { templateId: string; pipeline: Record<string, any> }): Promise<void>"
+        },
+        {
+          "kind": "async-method",
+          "name": "getTemplate",
+          "signature": "async getTemplate(options: { templateId: string }): Promise<Record<string, any>>"
+        },
+        {
+          "kind": "async-method",
+          "name": "deleteTemplate",
+          "signature": "async deleteTemplate(options: { templateId: string }): Promise<void>"
+        },
+        {
+          "kind": "async-method",
+          "name": "getAllTemplates",
+          "signature": "async getAllTemplates(): Promise<Array<{ id: string; name: string; sources: any[]; totalComponents: number }>>"
+        },
+        {
+          "kind": "async-method",
+          "name": "saveLog",
+          "signature": "async saveLog(options: { projectId: string; source: string; contents: Record<string, any> }): Promise<string>"
+        },
+        {
+          "kind": "async-method",
+          "name": "getLog",
+          "signature": "async getLog(options: { projectId: string; name: string }): Promise<Record<string, any>>"
+        },
+        {
+          "kind": "async-method",
+          "name": "deleteLog",
+          "signature": "async deleteLog(options: { projectId: string; name: string }): Promise<void>"
+        },
+        {
+          "kind": "async-method",
+          "name": "listLogs",
+          "signature": "async listLogs(options: { projectId: string; source?: string }): Promise<Array<{ name: string; modified?: number }>>"
+        },
+        {
+          "kind": "async-method",
+          "name": "fsOpen",
+          "signature": "async fsOpen(path: string, mode: 'r' | 'w' = 'r'): Promise<{ handle: string; size?: number }>"
+        },
+        {
+          "kind": "async-method",
+          "name": "fsRead",
+          "signature": "async fsRead(handle: string, offset: number = 0, length: number = 4_194_304): Promise<Uint8Array>"
+        },
+        {
+          "kind": "async-method",
+          "name": "fsWrite",
+          "signature": "async fsWrite(handle: string, data: Uint8Array): Promise<number>"
+        },
+        {
+          "kind": "async-method",
+          "name": "fsClose",
+          "signature": "async fsClose(handle: string, mode: 'r' | 'w'): Promise<void>"
+        },
+        {
+          "kind": "async-method",
+          "name": "fsDelete",
+          "signature": "async fsDelete(path: string): Promise<void>"
+        },
+        {
+          "kind": "async-method",
+          "name": "fsListDir",
+          "signature": "async fsListDir(path: string = ''): Promise<{ entries: Array<{ name: string; type: 'file' | 'dir'; size?: number; modified?: number }>; count: number }>"
+        },
+        {
+          "kind": "async-method",
+          "name": "fsMkdir",
+          "signature": "async fsMkdir(path: string): Promise<void>"
+        },
+        {
+          "kind": "async-method",
+          "name": "fsRmdir",
+          "signature": "async fsRmdir(path: string, recursive: boolean = false): Promise<void>"
+        },
+        {
+          "kind": "async-method",
+          "name": "fsStat",
+          "signature": "async fsStat(path: string): Promise<{ exists: boolean; type?: 'file' | 'dir'; size?: number; modified?: number }>"
+        },
+        {
+          "kind": "async-method",
+          "name": "fsRename",
+          "signature": "async fsRename(oldPath: string, newPath: string): Promise<void>"
+        },
+        {
+          "kind": "async-method",
+          "name": "fsGetUrl",
+          "signature": "async fsGetUrl(path: string, expiresIn: number = 3600, downloadName?: string): Promise<string>"
+        },
+        {
+          "kind": "async-method",
+          "name": "fsReadString",
+          "signature": "async fsReadString(path: string): Promise<string>"
+        },
+        {
+          "kind": "async-method",
+          "name": "fsWriteString",
+          "signature": "async fsWriteString(path: string, text: string): Promise<void>"
+        },
+        {
+          "kind": "async-method",
+          "name": "fsReadJson",
+          "signature": "async fsReadJson<T = any>(path: string): Promise<T>"
+        },
+        {
+          "kind": "async-method",
+          "name": "fsWriteJson",
+          "signature": "async fsWriteJson(path: string, obj: any): Promise<void>"
+        },
+        {
+          "kind": "async-method",
+          "name": "getDashboard",
+          "signature": "async getDashboard(): Promise<DashboardResponse>"
+        },
+        {
+          "kind": "async-method",
+          "name": "listConnections",
+          "signature": "async listConnections(req: ListPageRequest = {}): Promise<ListConnectionsResponse>"
+        },
+        {
+          "kind": "async-method",
+          "name": "listTasks",
+          "signature": "async listTasks(req: ListPageRequest = {}): Promise<ListTasksResponse>"
+        },
+        {
+          "kind": "async-method",
+          "name": "cprofileStart",
+          "signature": "async cprofileStart(target?: string | null, session?: string): Promise<CProfileStatusResponse>"
+        },
+        {
+          "kind": "async-method",
+          "name": "cprofileStop",
+          "signature": "async cprofileStop(target?: string | null): Promise<CProfileStopResponse>"
+        },
+        {
+          "kind": "async-method",
+          "name": "cprofileStatus",
+          "signature": "async cprofileStatus(target?: string | null): Promise<CProfileStatusResponse>"
+        },
+        {
+          "kind": "async-method",
+          "name": "cprofileReport",
+          "signature": "async cprofileReport(target?: string | null): Promise<CProfileReportResponse>"
+        },
+        {
+          "kind": "async-method",
+          "name": "cprofileReportTree",
+          "signature": "async cprofileReportTree( target?: string | null, maxDepth?: number, minPct?: number, includeSystem?: boolean, ): Promise<CProfileReportTreeResponse>"
+        },
+        {
+          "kind": "async-method",
+          "name": "[Symbol.asyncDispose]",
+          "signature": "async [Symbol.asyncDispose](): Promise<void>"
+        },
+        {
+          "kind": "async-method",
+          "name": "withConnection",
+          "signature": "static async withConnection<T>(config: RocketRideClientConfig, callback: (client: RocketRideClient) => Promise<T>): Promise<T>"
+        },
+        {
+          "kind": "async-method",
+          "name": "getServices",
+          "signature": "async getServices(): Promise<ServicesResponse>"
+        },
+        {
+          "kind": "async-method",
+          "name": "getService",
+          "signature": "async getService(service: string): Promise<ServiceDefinition | undefined>"
+        },
+        {
+          "kind": "method",
+          "name": "getConnectionInfo",
+          "signature": "getConnectionInfo(): { connected: boolean; transport: string; uri: string; }"
+        },
+        {
+          "kind": "method",
+          "name": "getApiKey",
+          "signature": "getApiKey(): string | undefined"
+        },
+        {
+          "kind": "getter",
+          "name": "account",
+          "signature": "get account(): AccountApi"
+        },
+        {
+          "kind": "getter",
+          "name": "billing",
+          "signature": "get billing(): BillingApi"
+        },
+        {
+          "kind": "getter",
+          "name": "database",
+          "signature": "get database(): DatabaseApi"
+        },
+        {
+          "kind": "getter",
+          "name": "deploy",
+          "signature": "get deploy(): DeployApi"
+        },
+        {
+          "kind": "getter",
+          "name": "log",
+          "signature": "get log(): LogApi"
+        },
+        {
+          "kind": "async-method",
+          "name": "call",
+          "signature": "async call<T = any>(command: string, args?: Record<string, unknown>, options?: { token?: string; timeout?: number }): Promise<T>"
+        },
+        {
+          "kind": "async-method",
+          "name": "tool",
+          "signature": "async tool<T = any>(options: { token: string; tool: string; nodeId?: string; input?: Record<string, unknown>; timeout?: number; }): Promise<T>"
+        }
+      ],
+      "source_file": "client.ts"
+    },
+    {
+      "name": "Question",
+      "public_members": [
+        {
+          "kind": "method",
+          "name": "type",
+          "signature": "type: QuestionType = QuestionType.QUESTION"
+        },
+        {
+          "kind": "method",
+          "name": "filter",
+          "signature": "filter: DocFilter"
+        },
+        {
+          "kind": "method",
+          "name": "instructions",
+          "signature": "instructions: QuestionInstruction[] = []"
+        },
+        {
+          "kind": "method",
+          "name": "history",
+          "signature": "history: QuestionHistory[] = []"
+        },
+        {
+          "kind": "method",
+          "name": "examples",
+          "signature": "examples: QuestionExample[] = []"
+        },
+        {
+          "kind": "method",
+          "name": "context",
+          "signature": "context: string[] = []"
+        },
+        {
+          "kind": "method",
+          "name": "goals",
+          "signature": "goals: string[] = []"
+        },
+        {
+          "kind": "method",
+          "name": "documents",
+          "signature": "documents: Doc[] = []"
+        },
+        {
+          "kind": "method",
+          "name": "questions",
+          "signature": "questions: QuestionText[] = []"
+        },
+        {
+          "kind": "constructor",
+          "name": "constructor",
+          "signature": "constructor(options: { type?: QuestionType; filter?: DocFilter; expectJson?: boolean; role?: string; } = {})"
+        },
+        {
+          "kind": "method",
+          "name": "addInstruction",
+          "signature": "addInstruction(title: string, instruction: string): void"
+        },
+        {
+          "kind": "method",
+          "name": "addExample",
+          "signature": "addExample(given: string, result: string | object | unknown[]): void"
+        },
+        {
+          "kind": "method",
+          "name": "addContext",
+          "signature": "addContext(context: string | object | string[] | object[]): void"
+        },
+        {
+          "kind": "method",
+          "name": "addHistory",
+          "signature": "addHistory(item: QuestionHistory): void"
+        },
+        {
+          "kind": "method",
+          "name": "addGoal",
+          "signature": "addGoal(goal: string): void"
+        },
+        {
+          "kind": "method",
+          "name": "addQuestion",
+          "signature": "addQuestion(question: string): void"
+        },
+        {
+          "kind": "method",
+          "name": "addDocuments",
+          "signature": "addDocuments(documents: Doc | Doc[]): void"
+        },
+        {
+          "kind": "method",
+          "name": "getPrompt",
+          "signature": "getPrompt(hasPreviousJsonFailed = false): string"
+        },
+        {
+          "kind": "method",
+          "name": "toDict",
+          "signature": "toDict(): Record<string, unknown>"
+        },
+        {
+          "kind": "method",
+          "name": "fromDict",
+          "signature": "static fromDict(data: Record<string, unknown>): Question"
+        }
+      ],
+      "source_file": "schema/Question.ts"
+    },
+    {
+      "name": "DatabaseApi",
+      "public_members": [
+        {
+          "kind": "constructor",
+          "name": "constructor",
+          "signature": "constructor(private readonly client: RocketRideClient)"
+        },
+        {
+          "kind": "async-method",
+          "name": "query",
+          "signature": "async query(options: { token: string; sql: string; nodeId?: string; }): Promise<{ rows: Record<string, unknown>[]; affected_rows: number }>"
+        },
+        {
+          "kind": "async-method",
+          "name": "dialect",
+          "signature": "async dialect(options: { token: string; nodeId?: string }): Promise<DatabaseDialect>"
+        }
+      ],
+      "source_file": "database.ts"
+    },
+    {
+      "name": "DatabaseDialect",
+      "public_members": [
+        {
+          "kind": "enum-member",
+          "name": "POSTGRES"
+        },
+        {
+          "kind": "enum-member",
+          "name": "MYSQL"
+        },
+        {
+          "kind": "enum-member",
+          "name": "NEO4J"
+        }
+      ],
+      "source_file": "database.ts"
+    },
+    {
+      "name": "DeployApi",
+      "public_members": [
+        {
+          "kind": "constructor",
+          "name": "constructor",
+          "signature": "constructor(private client: RocketRideClient)"
+        },
+        {
+          "kind": "async-method",
+          "name": "add",
+          "signature": "async add( pipeline: PipelineConfig, options: { schedule?: string } = {}, ): Promise<DeploymentRecord>"
+        },
+        {
+          "kind": "async-method",
+          "name": "remove",
+          "signature": "async remove(projectId: string): Promise<void>"
+        },
+        {
+          "kind": "async-method",
+          "name": "list",
+          "signature": "async list(): Promise<DeploymentRecord[]>"
+        },
+        {
+          "kind": "async-method",
+          "name": "status",
+          "signature": "async status(projectId: string): Promise<DeploymentRecord>"
+        },
+        {
+          "kind": "async-method",
+          "name": "update",
+          "signature": "async update( projectId: string, options: { pipeline?: PipelineConfig; schedule?: string } = {}, ): Promise<void>"
+        }
+      ],
+      "source_file": "deploy.ts"
+    },
+    {
+      "name": "LogApi",
+      "public_members": [
+        {
+          "kind": "constructor",
+          "name": "constructor",
+          "signature": "constructor(private client: RocketRideClient)"
+        },
+        {
+          "kind": "method",
+          "name": "openEventStream",
+          "signature": "openEventStream(stream: LogStreamRef): LogEventStream"
+        },
+        {
+          "kind": "async-method",
+          "name": "chapters",
+          "signature": "async chapters(stream: LogStreamRef): Promise<LogChaptersResult>"
+        },
+        {
+          "kind": "async-method",
+          "name": "read",
+          "signature": "async read(stream: LogStreamRef, params: LogReadParams = {}): Promise<LogReadResult>"
+        },
+        {
+          "kind": "async-method",
+          "name": "segment",
+          "signature": "async segment(stream: LogStreamRef, segment: number, params: LogSegmentParams = {}): Promise<LogSegmentResult>"
+        },
+        {
+          "kind": "async-method",
+          "name": "delete",
+          "signature": "async delete( stream: LogStreamRef, options: { beforeTime?: number; all?: boolean }, ): Promise<LogDeleteResult>"
+        }
+      ],
+      "source_file": "log.ts"
+    }
+  ],
+  "package": {
+    "exports": {
+      ".": {
+        "import": "./dist/esm/index.js",
+        "require": "./dist/cjs/index.js",
+        "types": "./dist/types/index.d.ts"
+      },
+      "./analytics": {
+        "import": "./dist/esm/analytics/index.js",
+        "require": "./dist/cjs/analytics/index.js",
+        "types": "./dist/types/analytics/index.d.ts"
+      },
+      "./app-sdk": {
+        "import": "./dist/esm/app-sdk/index.js",
+        "require": "./dist/cjs/app-sdk/index.js",
+        "types": "./dist/types/app-sdk/index.d.ts"
+      }
+    },
+    "name": "rocketride",
+    "verification": {
+      "kind": "isolated-source-install",
+      "source_commit": "b6a7bb5939900fe40a092a24276566bd12c7f5ed"
+    },
+    "verified_installed_version": "1.3.0",
+    "version": "1.3.0"
+  },
+  "scope": "Public RocketRide client, Question/chat framing, DataPipe, deploy/database/log namespaces, and pipeline/service/config/result types relevant to skills.",
+  "snapshot_version": 1,
+  "source": {
+    "commit": "b6a7bb5939900fe40a092a24276566bd12c7f5ed",
+    "ref": "origin/feat/http-mcp",
+    "repository": "rocketride-org/rocketride-server"
+  },
+  "types": [
+    {
+      "kind": "interface",
+      "members": [
+        "auth?: string",
+        "uri?: string",
+        "env?: Record<string, string>",
+        "onEvent?: EventCallback",
+        "onConnected?: ConnectCallback",
+        "onDisconnected?: DisconnectCallback",
+        "onConnectError?: ConnectErrorCallback",
+        "onProtocolMessage?: (message: string) => void",
+        "onDebugMessage?: (message: string) => void",
+        "public?: boolean",
+        "persist?: boolean",
+        "requestTimeout?: number",
+        "maxRetryTime?: number",
+        "wsPath?: string",
+        "module?: string",
+        "clientName?: string",
+        "clientVersion?: string",
+        "onTrace?: (traceType: TraceType, message: DAPMessage) => void"
+      ],
+      "name": "RocketRideClientConfig",
+      "source_file": "types/client.ts"
+    },
+    {
+      "kind": "interface",
+      "members": [
+        "id: string",
+        "provider: string",
+        "name?: string",
+        "description?: string",
+        "config: Record<string, unknown>",
+        "ui?: Record<string, unknown>",
+        "input?: PipelineInputConnection[]",
+        "control?: PipelineControlConnection[]"
+      ],
+      "name": "PipelineComponent",
+      "source_file": "types/pipeline.ts"
+    },
+    {
+      "kind": "interface",
+      "members": [
+        "description?: string",
+        "version?: number",
+        "components: PipelineComponent[]",
+        "source?: string",
+        "project_id?: string",
+        "viewport?: { x: number; y: number; zoom: number }",
+        "docRevision?: number",
+        "isLocked?: boolean",
+        "snapToGrid?: boolean",
+        "snapGridSize?: [number, number]",
+        "editorMode?: string"
+      ],
+      "name": "PipelineConfig",
+      "source_file": "types/pipeline.ts"
+    },
+    {
+      "kind": "interface",
+      "members": [
+        "classType: string",
+        "from: string"
+      ],
+      "name": "PipelineControlConnection",
+      "source_file": "types/pipeline.ts"
+    },
+    {
+      "kind": "interface",
+      "members": [
+        "lane: string",
+        "from: string"
+      ],
+      "name": "PipelineInputConnection",
+      "source_file": "types/pipeline.ts"
+    },
+    {
+      "kind": "interface",
+      "members": [
+        "title: string",
+        "protocol: string",
+        "prefix: string",
+        "plans: string[] | null",
+        "capabilities: number",
+        "classType: string[]",
+        "actions: number",
+        "description?: string",
+        "lanes?: Record<string, string[]>",
+        "input?: ServiceInputLane[]",
+        "invoke?: Record<string, ServiceInvokeSlot>",
+        "tile?: Record<string, unknown>",
+        "icon?: string",
+        "documentation?: string",
+        "[section: string]: unknown"
+      ],
+      "name": "ServiceDefinition",
+      "source_file": "types/service.ts"
+    },
+    {
+      "kind": "interface",
+      "members": [
+        "lane: string",
+        "output?: Array<{ lane: string }>"
+      ],
+      "name": "ServiceInputLane",
+      "source_file": "types/service.ts"
+    },
+    {
+      "kind": "interface",
+      "members": [
+        "description: string",
+        "min: number",
+        "max?: number"
+      ],
+      "name": "ServiceInvokeSlot",
+      "source_file": "types/service.ts"
+    },
+    {
+      "kind": "interface",
+      "members": [
+        "schema: Record<string, unknown>",
+        "ui: Record<string, unknown>"
+      ],
+      "name": "ServiceSection",
+      "source_file": "types/service.ts"
+    },
+    {
+      "kind": "interface",
+      "members": [
+        "services: Record<string, ServiceDefinition>"
+      ],
+      "name": "ServicesResponse",
+      "source_file": "types/service.ts"
+    },
+    {
+      "kind": "interface",
+      "members": [
+        "message: string",
+        "id?: string"
+      ],
+      "name": "ValidationError",
+      "source_file": "types/service.ts"
+    },
+    {
+      "kind": "interface",
+      "members": [
+        "errors: ValidationError[]",
+        "warnings: ValidationError[]",
+        "[key: string]: unknown"
+      ],
+      "name": "ValidationResult",
+      "source_file": "types/service.ts"
+    },
+    {
+      "kind": "interface",
+      "members": [
+        "name: string",
+        "path: string",
+        "objectId: string",
+        "result_types?: Record<string, string>",
+        "[key: string]: any"
+      ],
+      "name": "PIPELINE_RESULT",
+      "source_file": "types/data.ts"
+    },
+    {
+      "kind": "interface",
+      "members": [
+        "action: 'open' | 'write' | 'close' | 'complete' | 'error'",
+        "filepath: string",
+        "bytes_sent: number",
+        "file_size: number",
+        "upload_time: number",
+        "result?: PIPELINE_RESULT",
+        "error?: string"
+      ],
+      "name": "UPLOAD_RESULT",
+      "source_file": "types/data.ts"
+    },
+    {
+      "kind": "interface",
+      "members": [
+        "name: string",
+        "project_id: string",
+        "source: string",
+        "completed: boolean",
+        "state: number",
+        "startTime: number",
+        "endTime: number",
+        "debuggerAttached: boolean",
+        "status: string",
+        "warnings: string[]",
+        "errors: string[]",
+        "currentObject: string",
+        "currentSize: number",
+        "notes: (string | Record<string, unknown>)[]",
+        "totalSize: number",
+        "totalCount: number",
+        "completedSize: number",
+        "completedCount: number",
+        "failedSize: number",
+        "failedCount: number",
+        "wordsSize: number",
+        "wordsCount: number",
+        "rateSize: number",
+        "rateCount: number",
+        "serviceUp: boolean",
+        "exitCode: number",
+        "exitMessage: string",
+        "pipeflow: TASK_STATUS_FLOW",
+        "metrics: TASK_METRICS",
+        "tokens: TASK_TOKENS",
+        "componentStats?: Record<string, TASK_STATUS_COMPONENT_STAT>",
+        "slowestDocs?: TASK_STATUS_SLOWEST_DOC[]",
+        "completionSeconds?: number",
+        "idleSeconds?: number",
+        "idleLongestSeconds?: number",
+        "idleLongestAt?: number"
+      ],
+      "name": "TASK_STATUS",
+      "source_file": "types/task.ts"
+    }
+  ]
+}

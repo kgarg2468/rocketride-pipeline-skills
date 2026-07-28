@@ -7,6 +7,11 @@ It answers one question per scenario: **does the skill make a weak model do the 
 RED/GREEN isolation makes the skill the *only* variable, so a GREEN pass + RED fail proves the
 skill is load-bearing (not the model).
 
+> **Two harnesses.** This directory is the original engine-free Skill-Bench (RED/GREEN, offline
+> sandbox). `mcp-v1/` is the newer **MCP v1 host-evaluation** corpus — scenarios that grade
+> MCP-vs-SDK behavior across real host CLIs, with the offline/static vs. live-acceptance split
+> spelled out in `mcp-v1/README.md`. Run both before claiming the MCP v1 skills are ready.
+
 ## How it works
 - **driver.sh** runs one scenario as a fresh headless `claude -p` session in an isolated sandbox.
   The sandbox is seeded with `sandbox/.rocketride/` (catalog + 103 schemas) so discovery (L1),

@@ -1,0 +1,593 @@
+{
+  "acceptance_evidence": {
+    "live_tools_list": null,
+    "send_files_store_relative": null
+  },
+  "capture": "ToolRegistry output equivalent to MCP tools/list; source-derived because the release server is not yet live.",
+  "expected_final_count": 26,
+  "known_contract_conflicts": [
+    {
+      "owner_contract": "store-relative references to files already in the RocketRide store",
+      "release_gate": "prove store-relative behavior against the live server; any conflict blocks release",
+      "source_implementation": "forwards string entries to Python SDK send_files(), which validates and uploads server-local filesystem paths",
+      "tool": "send_files"
+    }
+  ],
+  "observed_live_count": 0,
+  "observed_registry_count": 23,
+  "release_gated": [
+    {
+      "inputSchema": null,
+      "name": "sql_query",
+      "reason": "Absent from the authoritative server registry; final cloud-backed schema must be captured when implemented."
+    },
+    {
+      "inputSchema": null,
+      "name": "graph_query",
+      "reason": "Absent from the authoritative server registry; final cloud-backed schema must be captured when implemented."
+    },
+    {
+      "inputSchema": null,
+      "name": "vector_search",
+      "reason": "Absent from the authoritative server registry; final cloud-backed schema must be captured when implemented."
+    }
+  ],
+  "release_ready": false,
+  "snapshot_version": 1,
+  "source": {
+    "commit": "b6a7bb5939900fe40a092a24276566bd12c7f5ed",
+    "ref": "origin/feat/http-mcp",
+    "repository": "rocketride-org/rocketride-server"
+  },
+  "tools": [
+    {
+      "description": "List available RocketRide pipeline components (name, category, summary). Call describe_component for a component config schema.",
+      "inputSchema": {
+        "properties": {},
+        "type": "object"
+      },
+      "name": "list_components"
+    },
+    {
+      "description": "Describe a single RocketRide component: full metadata, lanes, and config schema.",
+      "inputSchema": {
+        "properties": {
+          "name": {
+            "description": "Component name from list_components",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      },
+      "name": "describe_component"
+    },
+    {
+      "description": "Validate a pipeline against the engine own rules (zero client-side rules -- zero drift).",
+      "inputSchema": {
+        "anyOf": [
+          {
+            "required": [
+              "pipeline"
+            ]
+          },
+          {
+            "required": [
+              "filepath"
+            ]
+          }
+        ],
+        "properties": {
+          "filepath": {
+            "description": "Path to a pipeline file (JSON, JSON5, or .pipe)",
+            "type": "string"
+          },
+          "pipeline": {
+            "description": "Inline pipeline definition",
+            "type": "object"
+          }
+        },
+        "type": "object"
+      },
+      "name": "validate_pipeline"
+    },
+    {
+      "description": "Statically describe a pipeline source and components (id, provider, title, classType, inputs).",
+      "inputSchema": {
+        "anyOf": [
+          {
+            "required": [
+              "pipeline"
+            ]
+          },
+          {
+            "required": [
+              "filepath"
+            ]
+          }
+        ],
+        "properties": {
+          "filepath": {
+            "description": "Path to a pipeline file (JSON, JSON5, or .pipe)",
+            "type": "string"
+          },
+          "pipeline": {
+            "description": "Inline pipeline definition",
+            "type": "object"
+          }
+        },
+        "type": "object"
+      },
+      "name": "describe_pipeline"
+    },
+    {
+      "description": "Start a RocketRide pipeline from an inline definition or filepath, returning a task_token. Pass inputs to also send data immediately and get a result back in the same call.",
+      "inputSchema": {
+        "anyOf": [
+          {
+            "required": [
+              "pipeline"
+            ]
+          },
+          {
+            "required": [
+              "filepath"
+            ]
+          }
+        ],
+        "properties": {
+          "filepath": {
+            "description": "Path to a pipeline file (JSON, JSON5, or .pipe)",
+            "type": "string"
+          },
+          "inputs": {
+            "description": "Data to send to the pipeline immediately after starting it",
+            "type": "string"
+          },
+          "pipeline": {
+            "description": "Inline pipeline definition",
+            "type": "object"
+          },
+          "pipelineTraceLevel": {
+            "description": "Capture the per-node trace stream at this detail level; drain it with get_pipeline_trace (use \"full\")",
+            "enum": [
+              "none",
+              "metadata",
+              "summary",
+              "full"
+            ],
+            "type": "string"
+          },
+          "source": {
+            "description": "Optional source label forwarded to use()",
+            "type": "string"
+          },
+          "threads": {
+            "description": "Optional thread count forwarded to use()",
+            "type": "integer"
+          },
+          "ttl": {
+            "description": "Task time-to-live in seconds; 0 = no timeout",
+            "type": "integer"
+          },
+          "use_existing": {
+            "description": "Reuse an existing task instead of starting a new one",
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "name": "run_pipeline"
+    },
+    {
+      "description": "Start a RocketRide pipeline and return two self-contained URLs for getting files in over a separate HTTP data channel (file bytes cannot ride the MCP tool call): upload_url for a programmatic multipart POST, and dropper_url for a human to drag-drop files in a browser. Same inputs as run_pipeline, minus the inline-send path.",
+      "inputSchema": {
+        "anyOf": [
+          {
+            "required": [
+              "pipeline"
+            ]
+          },
+          {
+            "required": [
+              "filepath"
+            ]
+          }
+        ],
+        "properties": {
+          "filepath": {
+            "description": "Path to a pipeline file (JSON, JSON5, or .pipe)",
+            "type": "string"
+          },
+          "pipeline": {
+            "description": "Inline pipeline definition",
+            "type": "object"
+          },
+          "pipelineTraceLevel": {
+            "description": "Capture the per-node trace stream at this detail level; drain it with get_pipeline_trace (use \"full\")",
+            "enum": [
+              "none",
+              "metadata",
+              "summary",
+              "full"
+            ],
+            "type": "string"
+          },
+          "source": {
+            "description": "Optional source label forwarded to use()",
+            "type": "string"
+          },
+          "threads": {
+            "description": "Optional thread count forwarded to use()",
+            "type": "integer"
+          },
+          "ttl": {
+            "description": "Task time-to-live in seconds; 0 = no timeout",
+            "type": "integer"
+          },
+          "use_existing": {
+            "description": "Reuse an existing task instead of starting a new one",
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "name": "run_dropper_pipe"
+    },
+    {
+      "description": "Send data to a running pipeline task (by task_token) and return its result.",
+      "inputSchema": {
+        "properties": {
+          "input": {
+            "description": "Data to send to the running task",
+            "type": "string"
+          },
+          "task_token": {
+            "description": "Task token returned by run_pipeline",
+            "type": "string"
+          }
+        },
+        "required": [
+          "task_token",
+          "input"
+        ],
+        "type": "object"
+      },
+      "name": "send_data"
+    },
+    {
+      "description": "Terminate a running pipeline task by task_token -- also the stop-runaway-task path.",
+      "inputSchema": {
+        "properties": {
+          "task_token": {
+            "description": "Task token returned by run_pipeline",
+            "type": "string"
+          }
+        },
+        "required": [
+          "task_token"
+        ],
+        "type": "object"
+      },
+      "name": "terminate"
+    },
+    {
+      "description": "Upload one or more store-relative file paths to a running pipeline task by task_token.",
+      "inputSchema": {
+        "properties": {
+          "files": {
+            "description": "Store-relative file paths to upload to the running task",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "task_token": {
+            "description": "Task token returned by run_pipeline",
+            "type": "string"
+          }
+        },
+        "required": [
+          "task_token",
+          "files"
+        ],
+        "type": "object"
+      },
+      "name": "send_files"
+    },
+    {
+      "description": "Read a text file from the RocketRide store by its store-relative path.",
+      "inputSchema": {
+        "properties": {
+          "path": {
+            "description": "Store-relative file path",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "type": "object"
+      },
+      "name": "store_read"
+    },
+    {
+      "description": "List entries under a store-relative directory path (default '' = root).",
+      "inputSchema": {
+        "properties": {
+          "path": {
+            "description": "Store-relative directory path (default '' = root)",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "store_list"
+    },
+    {
+      "description": "Get metadata for a store file or directory: exists, type (file|dir), size, modified.",
+      "inputSchema": {
+        "properties": {
+          "path": {
+            "description": "Store-relative file or directory path",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "type": "object"
+      },
+      "name": "store_stat"
+    },
+    {
+      "description": "Get a time-limited signed download URL for a store file -- the out-of-band counterpart to store_read for large files that cannot ride an in-band result.",
+      "inputSchema": {
+        "properties": {
+          "download_name": {
+            "description": "Optional filename for the browser download",
+            "type": "string"
+          },
+          "expires_in": {
+            "description": "URL lifetime in seconds (default 3600)",
+            "type": "integer"
+          },
+          "path": {
+            "description": "Store-relative file path",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "type": "object"
+      },
+      "name": "store_get_url"
+    },
+    {
+      "description": "Save a pipeline (inline or from filepath) as a reusable template under a template_id.",
+      "inputSchema": {
+        "anyOf": [
+          {
+            "required": [
+              "pipeline"
+            ]
+          },
+          {
+            "required": [
+              "filepath"
+            ]
+          }
+        ],
+        "properties": {
+          "filepath": {
+            "description": "Path to a pipeline file (JSON, JSON5, or .pipe)",
+            "type": "string"
+          },
+          "pipeline": {
+            "description": "Inline pipeline definition",
+            "type": "object"
+          },
+          "template_id": {
+            "description": "Identifier to save the template under",
+            "type": "string"
+          }
+        },
+        "required": [
+          "template_id"
+        ],
+        "type": "object"
+      },
+      "name": "save_template"
+    },
+    {
+      "description": "Load a previously saved pipeline template by its template_id.",
+      "inputSchema": {
+        "properties": {
+          "template_id": {
+            "description": "Identifier of a previously saved template",
+            "type": "string"
+          }
+        },
+        "required": [
+          "template_id"
+        ],
+        "type": "object"
+      },
+      "name": "load_template"
+    },
+    {
+      "description": "Register a pipeline (inline or from filepath) as a deployment, optionally on a cron schedule.",
+      "inputSchema": {
+        "anyOf": [
+          {
+            "required": [
+              "pipeline"
+            ]
+          },
+          {
+            "required": [
+              "filepath"
+            ]
+          }
+        ],
+        "properties": {
+          "filepath": {
+            "description": "Path to a pipeline file (JSON, JSON5, or .pipe)",
+            "type": "string"
+          },
+          "pipeline": {
+            "description": "Inline pipeline definition",
+            "type": "object"
+          },
+          "schedule": {
+            "description": "Optional cron schedule for the deployment",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "deploy_add"
+    },
+    {
+      "description": "List the user's deployments with their status and schedule.",
+      "inputSchema": {
+        "properties": {},
+        "type": "object"
+      },
+      "name": "deploy_list"
+    },
+    {
+      "description": "Get detailed status of one deployment by project_id.",
+      "inputSchema": {
+        "properties": {
+          "project_id": {
+            "description": "Project ID of the deployment",
+            "type": "string"
+          }
+        },
+        "required": [
+          "project_id"
+        ],
+        "type": "object"
+      },
+      "name": "deploy_status"
+    },
+    {
+      "description": "Undeploy and remove a deployment by project_id.",
+      "inputSchema": {
+        "properties": {
+          "project_id": {
+            "description": "Project ID of the deployment",
+            "type": "string"
+          }
+        },
+        "required": [
+          "project_id"
+        ],
+        "type": "object"
+      },
+      "name": "deploy_remove"
+    },
+    {
+      "description": "Update a deployment's pipeline and/or schedule by project_id.",
+      "inputSchema": {
+        "anyOf": [
+          {
+            "required": [
+              "pipeline"
+            ]
+          },
+          {
+            "required": [
+              "filepath"
+            ]
+          },
+          {
+            "required": [
+              "schedule"
+            ]
+          }
+        ],
+        "properties": {
+          "filepath": {
+            "description": "Path to a pipeline file (JSON, JSON5, or .pipe)",
+            "type": "string"
+          },
+          "pipeline": {
+            "description": "Inline pipeline definition",
+            "type": "object"
+          },
+          "project_id": {
+            "description": "Project ID of the deployment",
+            "type": "string"
+          },
+          "schedule": {
+            "description": "Replacement cron schedule (or \"manual\")",
+            "type": "string"
+          }
+        },
+        "required": [
+          "project_id"
+        ],
+        "type": "object"
+      },
+      "name": "deploy_update"
+    },
+    {
+      "description": "Poll a running pipeline task (by task_token) until it reaches a terminal state or the timeout elapses, returning a status snapshot. Long-lived tasks (e.g. webhooks) may never reach a terminal state -- the snapshot returned at timeout has terminal=false.",
+      "inputSchema": {
+        "properties": {
+          "interval": {
+            "description": "Seconds to wait between polls (default 1)",
+            "type": "number"
+          },
+          "task_token": {
+            "description": "Task token returned by run_pipeline",
+            "type": "string"
+          },
+          "timeout": {
+            "description": "Maximum seconds to poll before returning the current snapshot (default 30)",
+            "type": "number"
+          }
+        },
+        "required": [
+          "task_token"
+        ],
+        "type": "object"
+      },
+      "name": "monitor"
+    },
+    {
+      "description": "List running pipelines on the connected server with their task tokens, names, and state. Use the tokens with monitor, send_data, or terminate.",
+      "inputSchema": {
+        "properties": {},
+        "type": "object"
+      },
+      "name": "list_running_pipelines"
+    },
+    {
+      "description": "Drain the per-node trace stream for a task (by task_token): component enter/leave plus per-node trace.error/trace.data -- the granular detail monitor cannot see. Requires the task to run with pipelineTraceLevel (use \"full\"). Auto-subscribes on first call for a token: for externally-started tasks call once BEFORE sending work, then drain. Pass since (the prior cursor) to page incrementally.",
+      "inputSchema": {
+        "properties": {
+          "since": {
+            "description": "Cursor from a prior call (default 0 = all buffered)",
+            "type": "integer"
+          },
+          "task_token": {
+            "description": "Task token (from run_pipeline, or an external tk_ token to adopt)",
+            "type": "string"
+          }
+        },
+        "required": [
+          "task_token"
+        ],
+        "type": "object"
+      },
+      "name": "get_pipeline_trace"
+    }
+  ]
+}

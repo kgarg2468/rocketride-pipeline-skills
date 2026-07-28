@@ -1,0 +1,66 @@
+name: MCP v1 skills
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: mcp-v1-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Run skill, contract, installer, and evaluation tests
+        run: |
+          python3 -m unittest discover -s tests -v
+          python3 tools/validate-skills.py
+          python3 tools/validate-contracts.py
+          python3 tools/generate-mcp-skill-references.py --check
+          python3 benchmarks/mcp-v1/validate_corpus.py --check --assess-current-skills
+          bash -n install.sh
+          git diff --check
+
+      - name: Check out pinned MCP and SDK source
+        run: |
+          git clone --filter=blob:none https://github.com/rocketride-org/rocketride-server.git ../server-mcp-contract
+          git -C ../server-mcp-contract checkout b6a7bb5939900fe40a092a24276566bd12c7f5ed
+
+      - name: Verify pinned Python and TypeScript SDK examples
+        run: python3 tools/verify-sdk-examples.py --server-tree ../server-mcp-contract
+
+      - name: Compare contracts with node skills
+        env:
+          OTHER_REPOSITORY: https://github.com/kgarg2468/rocketride-node-skills.git
+        run: |
+          other_ref="${GITHUB_HEAD_REF:-${GITHUB_REF_NAME}}"
+          if ! git ls-remote --exit-code --heads "$OTHER_REPOSITORY" "$other_ref"; then
+            other_ref=main
+          fi
+          git clone --depth 1 --branch "$other_ref" "$OTHER_REPOSITORY" ../node-skills
+          other_path=../node-skills
+          if [ ! -f "$other_path/contracts/SHA256SUMS" ] &&
+             git ls-remote --exit-code --heads "$OTHER_REPOSITORY" feat/http-mcp-skills-v1; then
+            git clone --depth 1 --branch feat/http-mcp-skills-v1 "$OTHER_REPOSITORY" ../node-skills-candidate
+            other_path=../node-skills-candidate
+          fi
+          python3 tools/compare-contracts.py "$other_path"

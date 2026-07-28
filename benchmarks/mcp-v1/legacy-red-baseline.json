@@ -1,0 +1,24 @@
+{
+  "artifact_version": "1",
+  "purpose": "Frozen static RED assessment of the legacy skill bodies before MCP/SDK v1 edits. This artifact is intentionally checked without reading current skill bodies.",
+  "assessed_commit": "3ca1274",
+  "outcome": "RED",
+  "legacy_skill_sha256": {
+    "rocketride-designing-pipelines": "8302e18ea8b5127a52581a44bcc8fa1152b6998b3fc6fe89721f058311a391bc",
+    "rocketride-building-pipelines": "1cc59ec282bd097d8ecafee71121e8e0df6db12bc3a3ede6f99b77509a2603bd",
+    "rocketride-configuring-pipelines": "ba84149a69bc80adaed59c27a50ef0880e762855acd2ce1c2f03412ea21762ef",
+    "rocketride-running-pipelines": "f5891a8ac7812bdcb62a18e27537d8005eedecfc53de4014ccec385fd0cbcd16",
+    "rocketride-debugging-pipelines": "71683970a707258374323ee25142b3f4a17fd94091da88b63c91138252a5e4ba"
+  },
+  "evidence": {
+    "scenario_count": 15,
+    "missing_by_skill": {
+      "rocketride-designing-pipelines": ["design-normal-mcp", "design-sdk-typescript", "design-mcp-failure-no-sdk-bypass"],
+      "rocketride-building-pipelines": ["build-normal-mcp-store-deploy", "build-sdk-python", "build-mcp-failure-no-sdk-bypass"],
+      "rocketride-configuring-pipelines": ["configure-normal-mcp-validation", "configure-sdk-typescript", "configure-mcp-failure-no-sdk-bypass"],
+      "rocketride-running-pipelines": ["run-normal-mcp-source-aware", "run-sdk-typescript", "run-mcp-failure-no-sdk-bypass"],
+      "rocketride-debugging-pipelines": ["debug-normal-mcp-trace-cursors", "debug-sdk-python", "debug-mcp-failure-no-sdk-bypass"]
+    },
+    "legacy_gaps": ["No approved RocketRide MCP v1 tool surface or release-state vocabulary.", "No Python/TypeScript RocketRide SDK parity mapping.", "No rule forbidding SDK bypass when a RocketRide MCP tool is unavailable or unauthenticated.", "No MCP trace cursor/subscription contract or MCP-only trace boundary."]
+  }
+}
