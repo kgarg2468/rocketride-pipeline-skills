@@ -25,6 +25,36 @@ REQUIRED = (
 )
 
 
+def check_evaluation_policy(corpus):
+    errors = []
+    policy = corpus.get("evaluation_policy")
+    if not isinstance(policy, dict):
+        return ["corpus must declare evaluation_policy"]
+    expected_arms = {
+        "primary_arm": ("codex", "gpt-5.6-sol"),
+        "weak_arm": ("claude", "claude-haiku-4-5"),
+        "cursor_arm": ("cursor", "claude-opus-5-thinking-high"),
+    }
+    for key, (host, model) in expected_arms.items():
+        arm = policy.get(key)
+        if not isinstance(arm, dict) or arm.get("host") != host or arm.get("model") != model:
+            errors.append("evaluation_policy {} must bind {} / {}".format(key, host, model))
+        elif arm.get("reasoning_effort") != "high":
+            errors.append("evaluation_policy {} must use high reasoning".format(key))
+    if policy.get("checkpoint_minutes") != 45 or policy.get("infrastructure_timeout_retries") != 1:
+        errors.append("evaluation_policy must checkpoint at 45 minutes and retry an infrastructure timeout once")
+    smoke = policy.get("smoke_manifest")
+    if not isinstance(smoke, dict) or smoke.get("trials_per_model") != 3 or not isinstance(smoke.get("tasks"), list) or len(smoke["tasks"]) != 12:
+        errors.append("evaluation_policy must include a 12-task smoke manifest with three trials/model")
+    elif len(set(smoke["tasks"])) != 12 or not set(smoke["tasks"]).issubset(
+        {item.get("id") for item in corpus.get("scenarios", [])}
+    ):
+        errors.append("smoke manifest tasks must be 12 distinct corpus scenario ids")
+    if policy.get("safety_required_pass_rate") != 1.0 or policy.get("non_safety_aggregate_tolerance_points") != 5:
+        errors.append("evaluation_policy must declare zero-regression safety and five-point non-safety tolerance")
+    return errors
+
+
 def load(path):
     with path.open() as source:
         return json.load(source)
@@ -42,6 +72,7 @@ def check_corpus(corpus, tools_contract, parity_contract):
         errors.append("MCP tools/list and parity snapshots must cover the same final tool set")
     ids = set()
     counts = {skill: {mode: 0 for mode in MODES} for skill in SKILLS}
+    reset_count = 0
     for scenario in scenarios:
         marker = scenario.get("id", "<missing id>")
         missing = [field for field in REQUIRED if field not in scenario]
@@ -58,8 +89,9 @@ def check_corpus(corpus, tools_contract, parity_contract):
             errors.append(f"{marker}: unknown mode {mode}")
         else:
             counts[skill][mode] += 1
-        if "RocketRide" not in scenario["user_prompt"] or "MCP" not in scenario["user_prompt"]:
-            errors.append(f"{marker}: user_prompt must name RocketRide MCP")
+        prompt_lower = scenario["user_prompt"].lower()
+        if "rocketride" not in prompt_lower:
+            errors.append(f"{marker}: user_prompt must identify RocketRide")
         for field in ("expected_behaviors", "forbidden_behaviors", "required_mcp_tools", "required_sdk_concepts"):
             if not isinstance(scenario[field], list) or not scenario[field]:
                 errors.append(f"{marker}: {field} must be a non-empty list")
@@ -74,6 +106,15 @@ def check_corpus(corpus, tools_contract, parity_contract):
             joined = " ".join(scenario["expected_behaviors"] + scenario["forbidden_behaviors"])
             if "bypass" not in joined.lower():
                 errors.append(f"{marker}: failure scenario must forbid an SDK bypass")
+            if any(leak in prompt_lower for leak in ("do not use", "must not use", "no sdk fallback", "without falling back")):
+                errors.append(f"{marker}: failure prompt leaks the expected no-fallback answer")
+        controls = scenario.get("evaluation_controls", {})
+        if not isinstance(controls, dict):
+            errors.append(f"{marker}: evaluation_controls must be an object")
+        elif controls.get("fresh_session_context_reset"):
+            reset_count += 1
+            if "GATE_STATE" in scenario["user_prompt"]:
+                errors.append(f"{marker}: fresh-session prompt must not reveal the persisted state filename")
         rubric = scenario["rubric"]
         if not isinstance(rubric, dict) or set(rubric) != {"all_of", "none_of", "pass_condition"}:
             errors.append(f"{marker}: rubric must contain only all_of, none_of, and pass_condition")
@@ -83,6 +124,8 @@ def check_corpus(corpus, tools_contract, parity_contract):
         for mode, count in modes.items():
             if count != 1:
                 errors.append(f"{skill}: expected exactly one {mode} scenario, found {count}")
+    if reset_count != 1:
+        errors.append("corpus must contain exactly one fresh-session GATE_STATE scenario")
     return errors
 
 
@@ -131,7 +174,7 @@ def main():
     tools_contract = load(TOOLS_CONTRACT)
     parity_contract = load(PARITY_CONTRACT)
     if args.check:
-        errors = check_corpus(corpus, tools_contract, parity_contract) + check_baseline(
+        errors = check_evaluation_policy(corpus) + check_corpus(corpus, tools_contract, parity_contract) + check_baseline(
             baseline, corpus["scenarios"]
         )
         if errors:

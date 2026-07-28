@@ -51,6 +51,32 @@ class SkillStaticPolicyTests(unittest.TestCase):
         self.assertIn("skills", result.stdout)
         self.assertIn("26 MCP tools", result.stdout)
 
+    def test_pipeline_skills_have_valid_codex_metadata_and_budget_reporting(self):
+        result = run_validator(ROOT)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("pipeline resident load:", result.stdout)
+        for skill in (
+            "rocketride-building-pipelines",
+            "rocketride-configuring-pipelines",
+            "rocketride-debugging-pipelines",
+            "rocketride-designing-pipelines",
+            "rocketride-running-pipelines",
+        ):
+            metadata = ROOT / "skills" / skill / "agents" / "openai.yaml"
+            self.assertTrue(metadata.is_file(), metadata)
+            text = metadata.read_text(encoding="utf-8")
+            self.assertIn('display_name: "', text)
+            self.assertIn('short_description: "', text)
+            self.assertIn('default_prompt: "', text)
+            self.assertIn("$" + skill, text)
+
+    def test_pipeline_skill_bodies_do_not_embed_volatile_release_status(self):
+        forbidden = ("23 registered", "0 live", "live-observed", "release-gated")
+        for skill in ROOT.glob("skills/*/SKILL.md"):
+            text = skill.read_text(encoding="utf-8").lower()
+            for phrase in forbidden:
+                self.assertNotIn(phrase, text, "{}: {}".format(skill, phrase))
+
     def test_rejects_extra_frontmatter_key(self):
         temporary, root = self.make_fixture()
         self.addCleanup(temporary.cleanup)

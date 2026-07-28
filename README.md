@@ -16,6 +16,9 @@ plain-language request ("a chatbot that answers from my PDFs") into a valid, run
 > `send_files` has an unresolved semantic conflict. These block `v1.0.0` / main promotion — see
 > [Release status](#release-status-mcp-v1).
 
+> **Provenance:** older briefs and tool-count references are historical. The checked-in generated
+> contracts and live acceptance evidence are the v1 authority.
+
 ## Install
 
 `install.sh` symlinks each skill in `skills/` into **both** canonical discovery directories:

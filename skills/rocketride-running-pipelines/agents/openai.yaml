@@ -1,0 +1,4 @@
+interface:
+  display_name: "Run RocketRide Pipelines"
+  short_description: "Run and observe RocketRide pipelines safely"
+  default_prompt: "Use $rocketride-running-pipelines to run this validated pipeline."

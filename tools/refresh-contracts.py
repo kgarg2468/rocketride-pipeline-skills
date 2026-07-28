@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import ast
+from datetime import datetime, timezone
 import hashlib
 import importlib
 import json
@@ -845,6 +846,60 @@ def _write_json(path: Path, payload: dict) -> None:
     path.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n")
 
 
+def _canonical_json(payload: dict) -> bytes:
+    return json.dumps(
+        payload, sort_keys=True, separators=(",", ":"), ensure_ascii=True
+    ).encode()
+
+
+def _package_versions(server_tree: Path) -> dict[str, str]:
+    mcp = tomllib.loads((server_tree / "packages/client-mcp/pyproject.toml").read_text())
+    python = tomllib.loads((server_tree / "packages/client-python/pyproject.toml").read_text())
+    typescript = json.loads(
+        (server_tree / "packages/client-typescript/package.json").read_text()
+    )
+    return {
+        "rocketride-mcp": mcp["project"]["version"],
+        "python-rocketride": python["project"]["version"],
+        "typescript-rocketride": typescript["version"],
+    }
+
+
+def _generated_at(value: str | None) -> str:
+    if value is None:
+        return datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace(
+            "+00:00", "Z"
+        )
+    if not value.endswith("Z"):
+        raise SystemExit("--generated-at must be an RFC 3339 UTC value ending in Z")
+    try:
+        parsed = datetime.fromisoformat(value[:-1] + "+00:00")
+    except ValueError as error:
+        raise SystemExit("--generated-at must be an RFC 3339 UTC value") from error
+    if parsed.utcoffset() != timezone.utc.utcoffset(parsed):
+        raise SystemExit("--generated-at must be UTC")
+    return value
+
+
+def _with_generation(
+    payload: dict,
+    generated_at: str,
+    capture_kind: str,
+    package_versions: dict[str, str],
+) -> dict:
+    return {
+        **payload,
+        "generation": {
+            "generated_at_utc": generated_at,
+            "generator": "tools/refresh-contracts.py",
+            "generator_version": 3,
+            "capture_kind": capture_kind,
+            "package_versions": package_versions,
+            "payload_sha256": hashlib.sha256(_canonical_json(payload)).hexdigest(),
+        },
+    }
+
+
 def _write_checksums(paths: list[Path]) -> None:
     lines = [f"{hashlib.sha256(path.read_bytes()).hexdigest()}  {path.name}" for path in sorted(paths)]
     (CONTRACTS / "SHA256SUMS").write_text("\n".join(lines) + "\n")
@@ -947,6 +1002,10 @@ def main() -> int:
     parser.add_argument("--server-tree", type=Path, required=True, help="checkout of rocketride-server")
     parser.add_argument("--server-ref", default="origin/feat/http-mcp", help="human-readable source ref")
     parser.add_argument(
+        "--generated-at",
+        help="RFC 3339 UTC timestamp shared by all generated contract artifacts",
+    )
+    parser.add_argument(
         "--tools-list-json",
         type=Path,
         help="captured live MCP tools/list JSON (object with tools[] or a raw tools array)",
@@ -965,6 +1024,8 @@ def main() -> int:
     server_tree = args.server_tree.resolve()
     commit = _git(server_tree, "rev-parse", "HEAD")
     source = _source(server_tree, commit, args.server_ref)
+    generated_at = _generated_at(args.generated_at)
+    package_versions = _package_versions(server_tree)
     registry_tools = _load_tools(server_tree)
     registry_names = {tool["name"] for tool in registry_tools}
     if args.tools_list_json:
@@ -985,6 +1046,12 @@ def main() -> int:
     unknown = (available_names | registry_names) - set(EXPECTED_TOOLS)
     if unknown:
         raise SystemExit(f"unknown MCP tools require parity classification: {sorted(unknown)}")
+    unexpected_registry_gaps = set(EXPECTED_TOOLS) - registry_names - QUERY_TOOLS
+    if unexpected_registry_gaps:
+        raise SystemExit(
+            "only finalized query tools may be absent from the authoritative registry: "
+            f"{sorted(unexpected_registry_gaps)}"
+        )
 
     if args.skip_sdk_install_verification:
         not_run = {
@@ -1014,8 +1081,8 @@ def main() -> int:
         "acceptance_evidence": {
             "live_tools_list": (
                 {
-                    "file": args.tools_list_json.name,
-                    "sha256": hashlib.sha256(args.tools_list_json.read_bytes()).hexdigest(),
+                    "file": "contracts/mcp-tools-list.json#tools",
+                    "sha256": hashlib.sha256(_canonical_json({"tools": tools})).hexdigest(),
                 }
                 if args.tools_list_json
                 else None
@@ -1060,7 +1127,13 @@ def main() -> int:
         CONTRACTS / "typescript-sdk-surface.json",
         CONTRACTS / "mcp-sdk-parity.json",
     ]
-    for path, payload in zip(outputs, (tool_snapshot, python, typescript, parity)):
+    generated_contracts = (
+        _with_generation(tool_snapshot, generated_at, "source-derived", package_versions),
+        _with_generation(python, generated_at, "source-install-verified", package_versions),
+        _with_generation(typescript, generated_at, "source-install-verified", package_versions),
+        _with_generation(parity, generated_at, "source-derived", package_versions),
+    )
+    for path, payload in zip(outputs, generated_contracts):
         _write_json(path, payload)
     _write_checksums(outputs)
     print(f"contracts refreshed from {commit}")

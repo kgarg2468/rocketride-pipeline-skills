@@ -1,0 +1,4 @@
+interface:
+  display_name: "Debug RocketRide Pipelines"
+  short_description: "Diagnose RocketRide MCP pipeline failures"
+  default_prompt: "Use $rocketride-debugging-pipelines to diagnose this pipeline failure."

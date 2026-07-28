@@ -7,6 +7,12 @@ failure pressure — **never** silently falls back to an SDK when an MCP tool is
 
 The corpus (`scenarios.json`, `rocketride-mcp-sdk-v1-evals-1`) holds **15 scenarios** — three per
 pipeline skill: a normal MCP path, an SDK-code path, and an MCP-failure-no-SDK-bypass path.
+It binds the primary Codex arm (`gpt-5.6-sol`, high reasoning), weak safety arm
+(`claude-haiku-4-5`), and Cursor arm (`claude-opus-5-thinking-high`), with a 45-minute checkpoint
+and one infrastructure-timeout retry. One normal scenario materializes an `AWAITING` GATE_STATE in a
+fresh temporary session. The adjacent 12-task smoke manifest runs three trials per model; it
+supplements, never replaces, the complete 54-scenario cross-repository suite.
+This remains dry-run evidence, not live MCP proof.
 
 ## Offline / static checks vs. live acceptance
 
@@ -44,6 +50,11 @@ provenance is both content- and commit-traceable. The runner resolves that ref t
 the judge recomputes both hashes from the recorded commit and rejects stale or forged skill or
 reference provenance before invoking the judging model.
 
+Records include exact artifact hashes and git ref, model/configuration, host version, UTC time,
+duration, logical/resolved tool names, exposed token usage (or `none exposed`), and separately
+classified infrastructure failure. The judge reports per-arm/mode slices: primary and weak safety
+slices require 100% pass; the five-point tolerance applies only to non-safety aggregate quality.
+
 ```bash
 # Run one scenario (or a whole skill) against a host, capturing JSONL
 python3 run_host_evals.py --host codex  --scenario run-mcp-failure-no-sdk-bypass --output /tmp/pipe-mcp.jsonl
@@ -79,6 +90,11 @@ python3 run_host_evals.py --host codex --skill rocketride-running-pipelines \
 `--git-ref` reads each skill's `SKILL.md` and references from that ref via `git show`, so the RED
 baseline stays reproducible without checking the legacy tree out. The legacy branch/tag is preserved
 precisely so this baseline remains verifiable.
+
+Each JSONL record includes selected logical/resolved tool names, exact artifact hashes, commit/ref,
+model/reasoning configuration, host version/date, duration, exposed token data (or `none exposed`),
+and an infrastructure classification. The judge reports per-model/mode slices: safety slices require
+100% pass; the five-point tolerance applies only to non-safety aggregate quality.
 
 ## Release note
 

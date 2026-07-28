@@ -1,9 +1,17 @@
 # Architecture
 
+> Provenance: historical tool counts are not runtime claims. Generated contract snapshots plus live
+> MCP acceptance are the v1 authority; the present contract is 23 source-registered / 0 live-observed
+> tools with unresolved `send_files` semantics.
+
 ## Goal
 Make an AI agent reliably good at building RocketRide pipelines — so good that even a weak/cheap
 model (Haiku-class) performs like a strong one. Reliability must come from the **skill + tool
 design**, not from model intelligence.
+
+> Older brief/tool-count statements are historical context. Generated contract snapshots plus live
+> acceptance are the v1 authority: this repository currently preserves a 23 registered / 0
+> live-observed contract, not a claim of 26 usable live tools.
 
 ## Decisions (settled by an adversarial agent-team debate: 4 forks → synthesis → red-team → finalize)
 

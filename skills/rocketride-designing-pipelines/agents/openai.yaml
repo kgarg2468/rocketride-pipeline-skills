@@ -1,0 +1,4 @@
+interface:
+  display_name: "Design RocketRide Pipelines"
+  short_description: "Design typed RocketRide pipeline topologies"
+  default_prompt: "Use $rocketride-designing-pipelines to design this pipeline topology."

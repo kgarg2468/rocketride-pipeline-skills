@@ -1,0 +1,4 @@
+interface:
+  display_name: "Build RocketRide Pipelines"
+  short_description: "Build safe MCP-first RocketRide pipelines"
+  default_prompt: "Use $rocketride-building-pipelines to plan this pipeline safely."

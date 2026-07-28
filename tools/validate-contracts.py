@@ -4,8 +4,10 @@
 from __future__ import annotations
 
 import argparse
+from datetime import datetime, timezone
 import hashlib
 import json
+import re
 from pathlib import Path
 
 
@@ -46,6 +48,18 @@ EXPECTED_TOOLS = {
     "vector_search",
 }
 QUERY_TOOLS = {"sql_query", "graph_query", "vector_search"}
+GENERATOR = "tools/refresh-contracts.py"
+PACKAGE_VERSION_KEYS = {
+    "rocketride-mcp",
+    "python-rocketride",
+    "typescript-rocketride",
+}
+CAPTURE_KINDS = {
+    "mcp-tools-list.json": "source-derived",
+    "python-sdk-surface.json": "source-install-verified",
+    "typescript-sdk-surface.json": "source-install-verified",
+    "mcp-sdk-parity.json": "source-derived",
+}
 
 
 def _load(name: str) -> dict:
@@ -57,6 +71,56 @@ def _checksum_lines() -> list[str]:
         f"{hashlib.sha256((CONTRACTS / name).read_bytes()).hexdigest()}  {name}"
         for name in sorted(FILES)
     ]
+
+
+def _canonical_json(payload: dict) -> bytes:
+    return json.dumps(
+        payload, sort_keys=True, separators=(",", ":"), ensure_ascii=True
+    ).encode()
+
+
+def _valid_utc_timestamp(value: object) -> bool:
+    if not isinstance(value, str) or not re.fullmatch(
+        r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z", value
+    ):
+        return False
+    try:
+        parsed = datetime.fromisoformat(value[:-1] + "+00:00")
+    except ValueError:
+        return False
+    return parsed.utcoffset() == timezone.utc.utcoffset(parsed)
+
+
+def _generation_errors(name: str, contract: dict) -> list[str]:
+    generation = contract.get("generation")
+    if not isinstance(generation, dict):
+        return [f"{name} missing generation provenance"]
+    errors = []
+    if not _valid_utc_timestamp(generation.get("generated_at_utc")):
+        errors.append(f"{name} generation timestamp must be RFC 3339 UTC")
+    if generation.get("generator") != GENERATOR:
+        errors.append(f"{name} generation generator is invalid")
+    if generation.get("generator_version") != 3:
+        errors.append(f"{name} generation generator_version must be 3")
+    if generation.get("capture_kind") != CAPTURE_KINDS[name]:
+        errors.append(f"{name} generation capture_kind is invalid")
+    versions = generation.get("package_versions")
+    if (
+        not isinstance(versions, dict)
+        or set(versions) != PACKAGE_VERSION_KEYS
+        or any(
+            not isinstance(value, str)
+            or not re.fullmatch(r"\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?", value)
+            for value in versions.values()
+        )
+    ):
+        errors.append(f"{name} generation package_versions are invalid")
+    payload = dict(contract)
+    payload.pop("generation", None)
+    expected_checksum = hashlib.sha256(_canonical_json(payload)).hexdigest()
+    if generation.get("payload_sha256") != expected_checksum:
+        errors.append(f"{name} generation payload_sha256 is invalid")
+    return errors
 
 
 def validate(release: bool) -> list[str]:
@@ -71,12 +135,41 @@ def validate(release: bool) -> list[str]:
     parity = _load("mcp-sdk-parity.json")
     python = _load("python-sdk-surface.json")
     typescript = _load("typescript-sdk-surface.json")
+    snapshots = {
+        "mcp-tools-list.json": tools,
+        "python-sdk-surface.json": python,
+        "typescript-sdk-surface.json": typescript,
+        "mcp-sdk-parity.json": parity,
+    }
+    for name, contract in snapshots.items():
+        errors.extend(_generation_errors(name, contract))
+    generations = [contract.get("generation") for contract in snapshots.values()]
+    if all(isinstance(generation, dict) for generation in generations):
+        timestamps = {generation.get("generated_at_utc") for generation in generations}
+        package_versions = [generation.get("package_versions") for generation in generations]
+        if len(timestamps) != 1:
+            errors.append("generation timestamps must match across all contracts")
+        if any(versions != package_versions[0] for versions in package_versions[1:]):
+            errors.append("generation package_versions must match across all contracts")
+        elif isinstance(package_versions[0], dict):
+            if package_versions[0].get("python-rocketride") != python["package"]["version"]:
+                errors.append("generation Python package version must match the SDK surface")
+            if package_versions[0].get("typescript-rocketride") != typescript["package"]["version"]:
+                errors.append("generation TypeScript package version must match the SDK surface")
     available = {item["name"] for item in tools["tools"]}
     mapped = {item["mcp_tool"] for item in parity["tools"]}
     parity_by_tool = {item["mcp_tool"]: item for item in parity["tools"]}
     gated = {item["name"] for item in tools["release_gated"]}
     evidence = tools.get("acceptance_evidence", {})
     live_capture = evidence.get("live_tools_list") if isinstance(evidence, dict) else None
+    expected_live_hash = hashlib.sha256(
+        _canonical_json({"tools": tools.get("tools", [])})
+    ).hexdigest()
+    live_capture_valid = (
+        isinstance(live_capture, dict)
+        and live_capture.get("file") == "contracts/mcp-tools-list.json#tools"
+        and live_capture.get("sha256") == expected_live_hash
+    )
     send_files_proof = (
         evidence.get("send_files_store_relative")
         if isinstance(evidence, dict)
@@ -96,6 +189,8 @@ def validate(release: bool) -> list[str]:
     if not isinstance(registry_count, int) or registry_count < 0:
         errors.append("observed_registry_count must be a non-negative integer")
     if live_capture:
+        if not live_capture_valid:
+            errors.append("live MCP tools/list checksum must bind the embedded tools payload")
         if tools["observed_live_count"] != len(available):
             errors.append("observed_live_count does not match the live tools/list snapshot")
     else:
@@ -145,16 +240,11 @@ def validate(release: bool) -> list[str]:
             errors.append("release_ready is false")
         if conflicts:
             errors.append("release requires all live contract conflicts to be closed")
-        if (
-            not isinstance(live_capture, dict)
-            or not live_capture.get("file")
-            or not isinstance(live_capture.get("sha256"), str)
-            or len(live_capture["sha256"]) != 64
-        ):
+        if not live_capture_valid:
             errors.append("release requires a checksum-stamped live MCP tools/list capture")
         if not send_files_proof:
             errors.append("release requires live proof of store-relative send_files behavior")
-        query_live = available & QUERY_TOOLS if live_capture else set()
+        query_live = available & QUERY_TOOLS if live_capture_valid else set()
         if query_live != QUERY_TOOLS:
             errors.append(f"release requires all query tools; live={sorted(query_live)}")
         unresolved_query_parity = sorted(

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Configure RocketRide Pipelines"
+  short_description: "Configure and validate RocketRide pipelines"
+  default_prompt: "Use $rocketride-configuring-pipelines to validate this pipeline."

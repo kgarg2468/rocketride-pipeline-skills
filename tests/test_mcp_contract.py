@@ -36,6 +36,43 @@ def load(path):
 
 
 class McpContractTests(unittest.TestCase):
+    def test_contract_generation_provenance_is_complete_and_checksums_payload(self):
+        expected_versions = {
+            "rocketride-mcp": "1.2.0",
+            "python-rocketride": "1.3.0",
+            "typescript-rocketride": "1.3.0",
+        }
+        expected_capture_kinds = {
+            TOOLS.name: "source-derived",
+            PYTHON.name: "source-install-verified",
+            TYPESCRIPT.name: "source-install-verified",
+            PARITY.name: "source-derived",
+        }
+        generated_at = None
+        for path in (TOOLS, PYTHON, TYPESCRIPT, PARITY):
+            contract = load(path)
+            generation = contract["generation"]
+            self.assertRegex(
+                generation["generated_at_utc"],
+                r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z$",
+            )
+            self.assertEqual("tools/refresh-contracts.py", generation["generator"])
+            self.assertEqual(3, generation["generator_version"])
+            self.assertEqual(expected_capture_kinds[path.name], generation["capture_kind"])
+            self.assertEqual(expected_versions, generation["package_versions"])
+            payload = dict(contract)
+            del payload["generation"]
+            canonical_payload = json.dumps(
+                payload, sort_keys=True, separators=(",", ":"), ensure_ascii=True
+            ).encode()
+            self.assertEqual(
+                hashlib.sha256(canonical_payload).hexdigest(), generation["payload_sha256"]
+            )
+            if generated_at is None:
+                generated_at = generation["generated_at_utc"]
+            else:
+                self.assertEqual(generated_at, generation["generated_at_utc"])
+
     def test_source_snapshot_is_honest_about_23_registered_zero_live_and_3_gated(self):
         contract = load(TOOLS)
         self.assertEqual(contract["source"]["commit"], "b6a7bb5939900fe40a092a24276566bd12c7f5ed")
@@ -262,10 +299,24 @@ class McpContractTests(unittest.TestCase):
             tools["release_ready"] = True
             tools["known_contract_conflicts"] = []
             tools["acceptance_evidence"]["live_tools_list"] = {
-                "file": "tools-list.json",
-                "sha256": "a" * 64,
+                "file": "contracts/mcp-tools-list.json#tools",
+                "sha256": hashlib.sha256(
+                    json.dumps(
+                        {"tools": tools["tools"]},
+                        sort_keys=True,
+                        separators=(",", ":"),
+                        ensure_ascii=True,
+                    ).encode()
+                ).hexdigest(),
             }
             tools["acceptance_evidence"]["send_files_store_relative"] = "acceptance/send-files.json"
+            tool_payload = dict(tools)
+            del tool_payload["generation"]
+            tools["generation"]["payload_sha256"] = hashlib.sha256(
+                json.dumps(
+                    tool_payload, sort_keys=True, separators=(",", ":"), ensure_ascii=True
+                ).encode()
+            ).hexdigest()
             (contracts / "mcp-tools-list.json").write_text(json.dumps(tools))
             parity = load(contracts / "mcp-sdk-parity.json")
             for item in parity["tools"]:
@@ -273,6 +324,13 @@ class McpContractTests(unittest.TestCase):
                 if item["mcp_tool"] in QUERY_TOOLS:
                     item["classification"] = "mcp-only"
                     item["distinction"] = "Synthetic finalized query parity used only to exercise release logic."
+            parity_payload = dict(parity)
+            del parity_payload["generation"]
+            parity["generation"]["payload_sha256"] = hashlib.sha256(
+                json.dumps(
+                    parity_payload, sort_keys=True, separators=(",", ":"), ensure_ascii=True
+                ).encode()
+            ).hexdigest()
             (contracts / "mcp-sdk-parity.json").write_text(json.dumps(parity))
             checksums = [
                 "{}  {}".format(hashlib.sha256((contracts / name).read_bytes()).hexdigest(), name)

@@ -7,12 +7,21 @@ attempting to judge the quality or meaning of the surrounding prose.
 import argparse
 import json
 import re
+import statistics
+import subprocess
 import sys
 from pathlib import Path
 
 
 ALLOWED_FRONTMATTER = {"name", "description"}
 REQUIRED_REFERENCES = ("references/mcp-tools.md", "references/sdk-parity.md")
+PIPELINE_SKILL_LIMITS = {
+    "rocketride-building-pipelines": 1200,
+    "rocketride-configuring-pipelines": 900,
+    "rocketride-debugging-pipelines": 900,
+    "rocketride-designing-pipelines": 900,
+    "rocketride-running-pipelines": 900,
+}
 OBSOLETE_ALIASES = (
     "fetch_node_index",
     "fetch_node_schema",
@@ -103,6 +112,29 @@ def direct_reference_mentioned(body, reference):
     return bool(re.search(pattern, body))
 
 
+def validate_openai_metadata(path, skill_name, issues):
+    metadata = path.parent / "agents" / "openai.yaml"
+    if not metadata.is_file():
+        issues.append("{}: missing Codex metadata {}".format(path, metadata))
+        return
+    lines = metadata.read_text(encoding="utf-8").splitlines()
+    expected = ("interface:", "display_name:", "short_description:", "default_prompt:")
+    if len(lines) != 4 or not all(marker in line for marker, line in zip(expected, lines)):
+        issues.append("{}: Codex metadata must contain only interface display_name, short_description, and default_prompt".format(metadata))
+        return
+    values = {}
+    for line in lines[1:]:
+        key, value = line.strip().split(":", 1)
+        if not re.fullmatch(r'"[^"\n]+"', value.strip()):
+            issues.append("{}: {} must be a quoted string".format(metadata, key))
+        values[key] = value.strip().strip('"')
+    description = values.get("short_description", "")
+    if not 25 <= len(description) <= 64:
+        issues.append("{}: short_description must be 25-64 characters".format(metadata))
+    if "${}".format(skill_name) not in values.get("default_prompt", ""):
+        issues.append("{}: default_prompt must explicitly name ${}".format(metadata, skill_name))
+
+
 def validate_skills(root, issues):
     skill_paths = sorted((root / "skills").glob("*/SKILL.md"))
     if not skill_paths:
@@ -149,6 +181,11 @@ def validate_skills(root, issues):
             issues.append("{}: body must be nonempty".format(path))
         if len(body_lines) > 500:
             issues.append("{}: body exceeds 500 lines".format(path))
+        if skill_name in PIPELINE_SKILL_LIMITS:
+            words = len(path.read_text(encoding="utf-8").split())
+            if words > PIPELINE_SKILL_LIMITS[skill_name]:
+                issues.append("{}: exceeds {} word limit".format(path, PIPELINE_SKILL_LIMITS[skill_name]))
+            validate_openai_metadata(path, skill_name, issues)
         for reference in REQUIRED_REFERENCES:
             reference_file = path.parent / reference
             if not reference_file.is_file():
@@ -229,6 +266,26 @@ def validate_evaluation_coverage(root, tool_names, issues):
         ))
 
 
+def legacy_resident_words(root):
+    baseline = root / "benchmarks" / "mcp-v1" / "legacy-red-baseline.json"
+    if not baseline.is_file():
+        return {}
+    try:
+        commit = json.loads(baseline.read_text(encoding="utf-8"))["assessed_commit"]
+    except (OSError, ValueError, KeyError):
+        return {}
+    words = {}
+    for skill in PIPELINE_SKILL_LIMITS:
+        completed = subprocess.run(
+            ["git", "-C", str(root), "show", "{}:skills/{}/SKILL.md".format(commit, skill)],
+            text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=False,
+        )
+        if completed.returncode != 0:
+            return {}
+        words[skill] = len(completed.stdout.split())
+    return words
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[1])
@@ -238,6 +295,33 @@ def main(argv=None):
     skill_count = validate_skills(root, issues)
     tool_names = validate_parity(root, issues)
     validate_evaluation_coverage(root, tool_names, issues)
+    pipeline_loads = []
+    for skill, limit in PIPELINE_SKILL_LIMITS.items():
+        path = root / "skills" / skill / "SKILL.md"
+        if path.is_file():
+            resident = len(path.read_text(encoding="utf-8").split())
+            conditional = sum(
+                len((path.parent / reference).read_text(encoding="utf-8").split())
+                for reference in REQUIRED_REFERENCES
+                if (path.parent / reference).is_file()
+            )
+            pipeline_loads.append("{} {}/{} resident, {} conditional-reference words".format(skill, resident, limit, conditional))
+    if pipeline_loads:
+        print("pipeline resident load: " + "; ".join(pipeline_loads))
+        legacy = legacy_resident_words(root)
+        if not legacy:
+            print("Skill static policy validation failed: immutable legacy resident-load baseline is unavailable")
+            return 1
+        current = [len((root / "skills" / skill / "SKILL.md").read_text(encoding="utf-8").split()) for skill in PIPELINE_SKILL_LIMITS]
+        reduction = 100 * (1 - statistics.median(current) / statistics.median(legacy.values()))
+        increases = [skill for skill in PIPELINE_SKILL_LIMITS if current[list(PIPELINE_SKILL_LIMITS).index(skill)] > legacy[skill]]
+        if reduction < 30:
+            print("Skill static policy validation failed: suite resident median reduction is below 30%")
+            return 1
+        if increases:
+            print("Skill static policy validation failed: resident load increased without a safety exception: " + ", ".join(increases))
+            return 1
+        print("pipeline resident median reduction versus legacy: {:.1f}%".format(reduction))
     if issues:
         print("Skill static policy validation failed:")
         for issue in issues:

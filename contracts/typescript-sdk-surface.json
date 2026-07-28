@@ -665,6 +665,18 @@
       "source_file": "log.ts"
     }
   ],
+  "generation": {
+    "capture_kind": "source-install-verified",
+    "generated_at_utc": "2026-07-27T00:00:00Z",
+    "generator": "tools/refresh-contracts.py",
+    "generator_version": 3,
+    "package_versions": {
+      "python-rocketride": "1.3.0",
+      "rocketride-mcp": "1.2.0",
+      "typescript-rocketride": "1.3.0"
+    },
+    "payload_sha256": "437089cf731a2c97f69e6578ecf0e89b5332c0b72065ad13c88b7524f9896131"
+  },
   "package": {
     "exports": {
       ".": {
