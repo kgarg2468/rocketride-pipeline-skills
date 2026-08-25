@@ -27,16 +27,18 @@ and **negative/failure examples**.
 
 ## The three-layer + run model (maps to what the SDK actually exposes)
 
-| Layer | Purpose | SDK ground truth (`mixins/services.py` etc.) |
-|---|---|---|
-| L1 index | select + wire | `get_services()` → DAP `rrext_services`; cached as `.rocketride/services-catalog.json` |
-| L2 schema | configure | `get_service(name)` → one `SERVICE_DEFINITION` (incl. `Pipe.schema`) |
-| L3 validate | the compiler | `validate(pipeline)` → `{errors, warnings}` (native `validatePipeline`, real structural check) |
-| run | execute | `use()` → `send`/`chat`/`send_files` (inline result) → `get_task_status` poll |
+| Layer | Purpose | MCP tool (preferred) | SDK ground truth (`mixins/services.py` etc.) |
+|---|---|---|---|
+| L1 index | select + wire | `list_components` (names only — wire from the bundled index) | `get_services()` → DAP `rrext_services`; cached as `.rocketride/services-catalog.json` |
+| L2 schema | configure | `describe_component` | `get_service(name)` → one `SERVICE_DEFINITION` (incl. `Pipe.schema`) |
+| L3 validate | the compiler | `validate_pipeline` | `validate(pipeline)` → `{errors, warnings}` (native `validatePipeline`, real structural check) |
+| run | execute | `run_pipeline` → `send_data`/`run_dropper_pipe` → `monitor`; evidence via `log_*` | `use()` → `send`/`chat`/`send_files` (inline result) → `get_task_status` poll |
 
-> These SDK methods exist today; they were just missing from the stale agent-facing API doc. The
-> `rrext_get_nodes` MCP resource is dead (no server handler) — discovery is `rrext_services`. The
-> obvious Tier-1 MCP work is to expose `rrext_services` + `rrext_validate` (+ async run) as tools.
+> The HTTP MCP server shipped (merged to `develop`, 2026-08): 27 tools, `{ok,...}` result
+> envelopes. The full frozen contract — names, inputs, result shapes, and the gaps the skills
+> compensate for (strings-only input, no chat tool, no server-side validate-before-run, no cost
+> preflight) — is `MCP_TOOL_CONTRACT.md`. The `rrext_get_nodes` MCP resource is dead (no server
+> handler) — discovery is `list_components`/`rrext_services`.
 
 ## The forcing functions
 Canonical numbered list in `skills/rocketride-building-pipelines/GATE_PROTOCOL.md` (the single
@@ -56,4 +58,8 @@ model-independent.
 ## Status
 Skills + reference + examples + shims complete and self-validated (the local validator passes all
 3 worked examples and catches planted errors). Skill-Bench port + cross-model brutal-test pass in
-`benchmarks/`. Packaging for Claude `.mcpb` / Cursor and ChatGPT/goose translations are deferred.
+`benchmarks/`. 2026-08-25: skills aligned to the shipped MCP surface (`MCP_TOOL_CONTRACT.md`) —
+tool renames, dropper file ingress, DVR log-tool debugging, `list_integrations` credentials, Gate
+D → `save_template`/`deploy_add`. Open: regenerate the bundled L1 index against a live engine
+(catalog grew to 124 nodes), and an MCP-backed benchmark lane (needs a live server). Packaging
+for Claude `.mcpb` / Cursor and ChatGPT/goose translations are deferred.

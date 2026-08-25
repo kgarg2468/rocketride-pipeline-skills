@@ -22,7 +22,8 @@ the query embedding must match the ingest embedding.
 > Setting `"max_tokens": 4096` on `llm_openai`.
 The real field is `modelTotalTokens`, and the key nests under the profile.
 **Wrong:** `validate()` rejects unknown field / the limit is ignored.
-**Right:** `fetch_node_schema llm_openai`, read `Pipe.schema` + `dependencies.profile.oneOf`, set
+**Right:** fetch the schema (`describe_component llm_openai` / the shim), read `Pipe.schema` +
+`dependencies.profile.oneOf`, set
 `{"profile":"openai-4o","openai-4o":{"apikey":"${ROCKETRIDE_OPENAI_KEY}"}}`.
 
 ## ❌ Putting the control array on the agent

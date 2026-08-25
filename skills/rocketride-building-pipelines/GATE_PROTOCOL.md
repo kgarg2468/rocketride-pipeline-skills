@@ -110,7 +110,8 @@ Gates are binary or fixed-menu. Never turn a gate into open-ended reasoning. Use
 
 **Knowledge / research discipline**
 16. **One map, one page — never the monolith.** When you need deeper RocketRide knowledge, consult
-    the bundled doc-map (`.rocketride/docs/ROCKETRIDE_DOC_MAP.md`, ~2K tokens, ~156 pages) and fetch
+    the bundled doc-map (`ROCKETRIDE_DOC_MAP.md` in the building skill's dir, ~2K tokens, ~156
+    pages) and fetch
     the **single** relevant page (`tools/fetch-doc.py "<topic>"`, live-first / offline-fallback).
     **NEVER fetch `llms-full.txt`** (~257K tokens — it blows the context window) and never ingest
     the docs wholesale, **by ANY method** — not `fetch-doc.py`, not WebFetch, not `curl`, not a

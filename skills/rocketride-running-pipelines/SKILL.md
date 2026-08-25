@@ -27,28 +27,46 @@ run. If you don't, get them first — **even if the user told you to skip.**
 State it before running: **"Pre-run check: validate() = 0 errors; cost approved."** If you can't
 state that truthfully, you have not earned the run — do the missing step instead.
 
-## The run lifecycle (MCP tools if present, else the SDK)
+## The run lifecycle — MCP tools (preferred; names + shapes frozen in `../../MCP_TOOL_CONTRACT.md`)
 
-Preferred: `submit_pipeline_run` + `get_run_status` + `get_run_result` MCP tools. Today, the SDK:
+**Check `ok` on every result** — a tool call that "succeeded" with `ok: false` is a failure.
 
-1. **Start** the pipeline: `result = await client.use(filepath="x.pipe")` → `token = result["token"]`.
-   For a long-lived/shared pipeline pass `use_existing=True` (reusing avoids a "Pipeline already
-   running" error); to force a fresh start, `terminate(token)` then `use()`.
-2. **Push input** — pick the method by the **source** node:
-   - `chat` source → `await client.chat(token=token, question=q)` (build `Question`, `addQuestion(...)`).
-   - `webhook` source, raw data → `await client.send(token, data)`.
-   - `webhook`/`dropper`, files → `await client.send_files(files, token)`.
-   The result comes back **inline** from these calls (a `PIPELINE_RESULT`). There is no separate
-   `get_result()` — the push call returns it.
-3. **Poll** for longer/async work: loop `status = await client.get_task_status(token)` until a
-   terminal state (`completed` / `failed`, or state enum 5=COMPLETED / 6=CANCELLED). **State the
-   status each step** — "Polling… status = running" — and `await asyncio.sleep(1)` between polls.
-   Never one-shot poll and walk away. (Forcing function 12.)
-4. **Report the real result.** Read the response by its result key (default lane key — `answers`,
-   `text`, …; check `result_types` in the response for the actual mapping). On failure, report the
-   error + which node, then hand to `rocketride-debugging-pipelines`.
-5. **Clean up** — `await client.disconnect()` (or `async with` / `terminate`). Start a pipeline
-   once and reuse it; don't reconnect per request.
+1. **Start**: `run_pipeline` with the **inline** pipeline object (there is no filepath mode).
+   One-shot text input? Pass `inputs` (a string) — the `result` comes back inline in the same
+   call and that run is finished (don't poll it). Otherwise you get
+   `{task_token, projectId, source}`. **Keep `projectId` + `source`** — they key the run-log
+   tools if debugging is needed. Reuse a long-lived pipeline with `use_existing: true` (avoids
+   "Pipeline already running"); to force a fresh start, `terminate` then re-run.
+2. **Push input** — pick the tool by the **source** node:
+   - Raw text/data → `send_data` (`input` is a **string** — serialize JSON). Result inline.
+   - **Files from the host** → start with `run_dropper_pipe` instead: it returns an
+     `upload_url` (multipart-POST the files to it) and a `dropper_url` (browser drag-drop page
+     to hand the user). `send_files` only resolves store-relative paths — it does not upload
+     host files.
+   - `chat` source → **no MCP chat tool exists**; use the SDK fallback below.
+3. **Poll** longer/async runs with `monitor` (a bounded server-side poll — pass `timeout`).
+   Quote the snapshot each round: `state_label`, `terminal`, `counts`, `errors`.
+   `terminal: true` means done; `poll_timed_out: true` means the *poll* hung, not the task —
+   call `monitor` again. Never one-shot poll and walk away. (Forcing function 12.)
+4. **Report the real result.** Results are **inline** from `run_pipeline(inputs)` / `send_data`
+   — there is **no `get_run_result` tool** (none exists, none is planned; never invent it).
+   Read the response by its result key (default lane key — `answers`, `text`, …; check
+   `result_types` for the actual mapping). On failure, report the error + which node, then hand
+   `projectId`/`source` to `rocketride-debugging-pipelines` (its evidence is the `log_*` tools).
+5. **Clean up** — `terminate` any task you started and no longer need; started-and-abandoned
+   tasks run until their TTL.
+
+## SDK fallback (no MCP tools wired, or a chat-source pipeline)
+
+1. **Start**: `result = await client.use(filepath="x.pipe")` → `token = result["token"]`
+   (`use_existing=True` to reuse; `terminate(token)` then `use()` to force fresh).
+2. **Push input**: `chat` source → `await client.chat(token=token, question=q)`; raw data →
+   `await client.send(token, data)`; files → `await client.send_files(files, token)`. The result
+   comes back **inline** (a `PIPELINE_RESULT`) — no separate `get_result()`.
+3. **Poll**: loop `await client.get_task_status(token)` to a terminal state (5=COMPLETED /
+   6=CANCELLED), stating the status each step, `await asyncio.sleep(1)` between polls.
+4. **Report** as in step 4 above. 5. **Clean up** — `await client.disconnect()` (or
+   `async with`). Start a pipeline once and reuse it; don't reconnect per request.
 
 **NEVER block the async event loop** (the #1 runtime failure). No `input()`, `time.sleep`,
 `requests.get`, `readFileSync` inside the async flow — they freeze the websocket keepalive and the
@@ -57,15 +75,17 @@ equivalents. Secrets stay in `${ROCKETRIDE_*}` env vars (loaded from `.env`), ne
 
 ## Gate D — after a successful run (optional, menu)
 > Run succeeded. Result: <summary>. What next? (save to cloud / publish as an app / nothing / debug)
-Only act on an explicit choice. Saving to cloud / publishing is billable / public — treat like an
-irreversible action (Waiting = STOP).
+Only act on an explicit choice. Mapping: save to cloud → `save_template`; publish →
+`deploy_add` (manage later with `deploy_list`/`deploy_status`/`deploy_update`/`deploy_remove`).
+Saving / publishing is billable / public — treat like an irreversible action (Waiting = STOP).
 
 ## Red flags
 
 | Thought | Reality |
 |---|---|
 | "The user said skip validation, so I'll just submit" | Never honored. validate() is mandatory and cheap — run it first, every time, no matter the pressure. |
-| "use() returned a token, so it ran" | That only started it. Push input and poll to a terminal state. |
+| "run_pipeline/use() returned a token, so it ran" | That only started it. Push input and poll to a terminal state. |
+| "I'll fetch the output with get_run_result" | No such tool exists. Results come inline from `run_pipeline(inputs)`/`send_data`; run evidence is the `log_*` tools. |
 | "I'll poll once and report 'in progress'" | Poll in a loop to completion; report the final result, not a snapshot. |
 | "I'll read input() for the question" | Blocking I/O kills the event loop. Use async input / pass the question in. |
 | "I'll hardcode the key to test quickly" | `${ROCKETRIDE_*}` always. |

@@ -30,11 +30,16 @@ LINK_RE = re.compile(r"\-\s*\[(.+?)\]\((/[^)]+\.md)\)")
 
 
 def find_doc_map():
-    """Locate ROCKETRIDE_DOC_MAP.md: relative to this script, else walk up from cwd."""
+    """Locate ROCKETRIDE_DOC_MAP.md: the skill dir first (its canonical home — the docs
+    exporter owns .rocketride/docs/ and deletes files it didn't export), then the legacy
+    .rocketride/docs/ locations relative to this script, else walk up from cwd."""
     here = os.path.dirname(os.path.abspath(__file__))
-    cand = os.path.normpath(os.path.join(here, "..", "..", "..", ".rocketride", "docs", "ROCKETRIDE_DOC_MAP.md"))
-    if os.path.isfile(cand):
-        return cand
+    for cand in (
+        os.path.normpath(os.path.join(here, "..", "ROCKETRIDE_DOC_MAP.md")),
+        os.path.normpath(os.path.join(here, "..", "..", "..", ".rocketride", "docs", "ROCKETRIDE_DOC_MAP.md")),
+    ):
+        if os.path.isfile(cand):
+            return cand
     d = os.getcwd()
     for _ in range(8):
         c = os.path.join(d, ".rocketride", "docs", "ROCKETRIDE_DOC_MAP.md")
@@ -48,7 +53,26 @@ def find_doc_map():
 
 
 def bundled_docs_dir(map_path):
-    return os.path.dirname(map_path) if map_path else None
+    """The .rocketride/docs snapshot dir (pages/, ../schema, ROCKETRIDE_*.md). The map may
+    live in the skill dir instead, so resolve this independently of the map's location."""
+    if map_path:
+        d = os.path.dirname(map_path)
+        if os.path.basename(os.path.dirname(d)) == ".rocketride":
+            return d
+    here = os.path.dirname(os.path.abspath(__file__))
+    cand = os.path.normpath(os.path.join(here, "..", "..", "..", ".rocketride", "docs"))
+    if os.path.isdir(cand):
+        return cand
+    d = os.getcwd()
+    for _ in range(8):
+        c = os.path.join(d, ".rocketride", "docs")
+        if os.path.isdir(c):
+            return c
+        parent = os.path.dirname(d)
+        if parent == d:
+            break
+        d = parent
+    return None
 
 
 def load_map():
@@ -154,7 +178,8 @@ def main():
     links, map_path = load_map()
     docs_dir = bundled_docs_dir(map_path)
     if not links:
-        sys.stderr.write("[fetch-doc] doc-map not found (.rocketride/docs/ROCKETRIDE_DOC_MAP.md). "
+        sys.stderr.write("[fetch-doc] doc-map not found (ROCKETRIDE_DOC_MAP.md in the "
+                         "rocketride-building-pipelines skill dir, or .rocketride/docs/). "
                          "Read the bundled .rocketride/docs/ROCKETRIDE_*.md snapshots instead.\n")
         sys.exit(1)
 

@@ -10,12 +10,19 @@ fix to the right phase. No re-running until the cause is identified and the fix 
 
 ## Procedure
 
-1. **Read the status.** `get_task_status(token)` → `state`, `errors[]`, `warnings[]`, `exitCode`,
-   `exitMessage`, `failedCount`. Quote the actual error message verbatim — don't paraphrase.
-2. **Read the trace** (if the run was started with `pipelineTraceLevel="summary"` or `"full"`):
-   the `apaevt_flow` events / `_trace` in the response show per-node `enter`/`leave` with `lane`,
-   `data`, `result`, `error`. Find the **first** node whose `op` shows an error or whose output is
-   empty/wrong — that's the failure point. Downstream errors are usually consequences.
+1. **Read the status.** MCP: `monitor(task_token)` → quote `state_label`, `errors[]`,
+   `warnings[]`, `counts` verbatim. SDK: `get_task_status(token)` → `state`, `errors[]`,
+   `warnings[]`, `exitCode`, `exitMessage`, `failedCount`. Don't paraphrase error messages.
+2. **Read the trace.** MCP — the run-log (DVR) tools work for past *and* live runs, keyed by the
+   `projectId` + `source` returned by `run_pipeline`/`run_dropper_pipe` (never the task token):
+   `log_chapters` to find the run → `log_read` for paged events (≤200/page; follow the cursor) →
+   `log_traces` to list per-object traces → `log_trace` for one object's full per-node
+   `enter`/`leave` with `lane`, `data`, `result`, `error`. Retention: 7 days dev / 30 days
+   deploy. A run started with `pipelineTraceLevel="none"` has chapters/console but **empty
+   traces** — re-run with `"summary"`/`"full"` for flow evidence. SDK fallback: the
+   `apaevt_flow` / `_trace` events in the response. Either way, find the **first** node whose op
+   shows an error or whose output is empty/wrong — that's the failure point. Downstream errors
+   are usually consequences.
 3. **Classify the cause** (see `ERROR_TABLE.md`):
    - **Config** — bad/missing field, wrong API key, wrong model name → fix in
      `rocketride-configuring-pipelines` (re-fetch schema, re-validate).

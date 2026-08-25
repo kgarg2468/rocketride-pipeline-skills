@@ -40,7 +40,8 @@ Reliability comes from **process + tools as the judge**, not model intelligence:
   gate before any paid run, and the "Waiting = STOP" gate discipline. See
   `skills/rocketride-building-pipelines/GATE_PROTOCOL.md`.
 - **Deep docs on demand (token-economical):** a resident doc-map
-  (`.rocketride/docs/ROCKETRIDE_DOC_MAP.md` — the `docs.rocketride.org` `llms.txt`, ~156 pages,
+  (`skills/rocketride-building-pipelines/ROCKETRIDE_DOC_MAP.md` — the `docs.rocketride.org`
+  `llms.txt`, ~156 pages,
   ~2K tokens) + `fetch-doc.py` pull the **one** relevant page when needed (live-first, offline
   fallback to a bundled fresh snapshot). The ~257K-token `llms-full.txt` is **never** fetched. A
   deep lookup costs ≈ the map + one ~3K page instead of guessing or ingesting the whole manual.
@@ -69,7 +70,8 @@ tool). The skill reliably governs *in-flow* research (fetch one page / use the i
 monolith) — which is what the s9 regression scenario tests.
 
 **The node catalog is engine-authoritative.** `LAYER1_NODE_INDEX.json` /
-`.rocketride/services-catalog.json` are a 104-node snapshot. The live docs list ~26 nodes not in it
+`.rocketride/services-catalog.json` are a 104-node snapshot (the server corpus is 124 nodes as of
+2026-08-25 — regenerate). The live docs list ~26 nodes not in it
 — genuinely new (`tool_deepl`, `anomaly_detector`, `tool_apify`, `llm_kimi`, `vectorizer`, …) plus
 renames/groupings (docs use a single `response` node where the snapshot has `response_*`;
 `llm_vision_*` where the snapshot has `image_vision_*`). For authoritative select/wire, **regenerate

@@ -49,16 +49,20 @@ Each step has the same fallback ladder — use the **first** option your environ
 
 | Need | Layer | Preferred (MCP tool) | Fallback (bundled shim, uses SDK) | Offline |
 |---|---|---|---|---|
-| List/select nodes | L1 | `fetch_node_index` / `get_services` | `tools/generate-index.py` | bundled `LAYER1_NODE_INDEX.json` |
-| One node's config schema | L2 | `fetch_node_schema` / `get_service` | `tools/fetch-node-schema.py <node>` | `.rocketride/schema/<node>.json` |
-| Validate the whole pipeline | L3 | `validate` | `tools/validate-pipeline.py <file>` (calls `client.validate`) | `tools/validate-pipeline.py --static <file>` (lint only) |
-| Run it | — | `submit_pipeline_run`+`get_run_status` | SDK `use()` → `send`/`chat` → `get_task_status` | — |
-| Understand a node/SDK/concept in depth | docs | WebFetch one `/path.md` | `tools/fetch-doc.py "<topic>"` (fetches ONE live page) | bundled `.rocketride/docs/*` + `ROCKETRIDE_DOC_MAP.md` |
+| List/select nodes | L1 | `list_components` (names/summaries only — **wire** from the bundled index) | `tools/generate-index.py` | bundled `LAYER1_NODE_INDEX.json` |
+| One node's config schema | L2 | `describe_component` | `tools/fetch-node-schema.py <node>` | `.rocketride/schema/<node>.json` |
+| Validate the whole pipeline | L3 | `validate_pipeline` | `tools/validate-pipeline.py <file>` (calls `client.validate`) | `tools/validate-pipeline.py --static <file>` (lint only) |
+| Run it | — | `run_pipeline` → `send_data`/`run_dropper_pipe` → `monitor` | SDK `use()` → `send`/`chat` → `get_task_status` | — |
+| Understand a node/SDK/concept in depth | docs | WebFetch one `/path.md` | `tools/fetch-doc.py "<topic>"` (fetches ONE live page) | `ROCKETRIDE_DOC_MAP.md` (this skill dir) + bundled `.rocketride/docs/*` |
 
-> The MCP tools may not be wired yet on every client. The bundled shims in each sub-skill's
-> `tools/` call the real SDK (`get_services`/`get_service`/`validate`/`use`) and work today.
-> `--static` mode validates with no engine connection (a fast pre-flight lint). The
-> `rrext_get_nodes` resource is dead — never use it; discovery is `get_services`/`rrext_services`.
+> The exact tool names, inputs, and result shapes are frozen in `../../MCP_TOOL_CONTRACT.md` —
+> use only names listed there. Every MCP result carries `ok`: **check it**; a successful tool
+> call with `ok: false` is a failure. Where the MCP tools aren't wired, the bundled shims in each
+> sub-skill's `tools/` call the real SDK (`get_services`/`get_service`/`validate`/`use`) and work
+> today. `--static` mode validates with no engine connection (a fast pre-flight lint). The
+> `rrext_get_nodes` resource is dead — never use it; discovery is `list_components`/`get_services`.
+> A known node missing from live `list_components` usually means its integration isn't configured —
+> check `list_integrations` (it returns setup steps to relay) before concluding it doesn't exist.
 
 **Each tool enforces a constraint** (see its `--help`/docstring; these become the MCP tool
 descriptions): `fetch-node-schema` → configure only schema-defined fields, one node at a time;
@@ -66,7 +70,8 @@ descriptions): `fetch-node-schema` → configure only schema-defined fields, one
 never `llms-full.txt`.
 
 **Deep docs (when you need to learn, not just select/configure).** The full RocketRide docs map
-is bundled at `.rocketride/docs/ROCKETRIDE_DOC_MAP.md` (a ~2K-token index of ~156 pages). When you
+is bundled at `ROCKETRIDE_DOC_MAP.md` (in this skill's directory — a ~2K-token index of ~156
+pages; it can't live in `.rocketride/docs/`, which the docs exporter owns and clobbers). When you
 hit something the bundled refs don't cover — an unfamiliar node, an exact SDK signature, a concept
 — find the page in the map and fetch **just that one page** (`tools/fetch-doc.py "<topic>"`, live-
 first with an offline fallback). **NEVER fetch `llms-full.txt`** (~257K tokens — it will blow the
@@ -146,6 +151,8 @@ FIRST. That on-disk line is what makes a gate survive a context reset.**
 ## Supporting files
 
 - `GATE_PROTOCOL.md` — Waiting=STOP, multi-turn gate state, gate wording, the forcing functions
+- `../../MCP_TOOL_CONTRACT.md` — frozen MCP tool names, inputs, and result shapes (the only tools that exist)
 - `pipeline-patterns.md` — common pipeline shapes (chat/RAG, ingestion, webhook→transform) + lane chains
 - `tools/fetch-doc.py` — fetch ONE doc page on demand (resolves from the doc-map; refuses the monolith)
-- `../../.rocketride/docs/ROCKETRIDE_DOC_MAP.md` — the bundled docs map (llms.txt); the deep-knowledge index
+- `ROCKETRIDE_DOC_MAP.md` — the bundled docs map (llms.txt); the deep-knowledge index (lives here
+  because the docs exporter owns `.rocketride/docs/` and deletes files it didn't export)

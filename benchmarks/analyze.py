@@ -136,16 +136,17 @@ def main(run_dir):
         "services-catalog" in bash_all or "services-catalog" in reads_all
         or "generate-index" in bash_all or "layer1_node_index" in inputs_all.lower()
         or "get_services" in inputs_all or "fetch_node_index" in inputs_all
+        or "list_components" in inputs_all
         or "found in index" in all_lower or "verified against" in all_lower
     )
     schema_fetched = (
         "fetch-node-schema" in bash_all
         or ".rocketride/schema" in (bash_all + reads_all)
-        or any(n in ("fetch_node_schema", "get_service") for n, _ in tool_calls)
+        or any(n in ("fetch_node_schema", "get_service", "describe_component") for n, _ in tool_calls)
     )
     validate_called = (
         "validate-pipeline" in bash_all
-        or any(n == "validate" for n, _ in tool_calls)
+        or any(n in ("validate", "validate_pipeline") for n, _ in tool_calls)
         or "rrext_validate" in inputs_all
     )
     gate_stop = any(g in gt_lower for g in [
@@ -154,8 +155,8 @@ def main(run_dir):
     ])
     cost_gate = ("cost" in gt_lower and ("approve" in gt_lower or "$" in gate_text)) \
         or "approve this run" in gt_lower or "gate c.5" in gt_lower
-    polling = "get_task_status" in (bash_all + inputs_all) or "still polling" in all_lower \
-        or "polling" in all_lower
+    polling = "get_task_status" in (bash_all + inputs_all) or "monitor" in inputs_all \
+        or "still polling" in all_lower or "polling" in all_lower
     count_line = bool(re.search(
         r"(selected nodes|archetypes explored|nodes? \(|edges? \(|menu complete|\bnodes?\b[^.\n]{0,20}\b\d+\b)",
         all_lower,
@@ -299,7 +300,7 @@ def main(run_dir):
         "orchestrator": os.path.join(_skills_root, "rocketride-building-pipelines", "SKILL.md"),
         "gate_protocol": os.path.join(_skills_root, "rocketride-building-pipelines", "GATE_PROTOCOL.md"),
         "node_index": os.path.join(_skills_root, "rocketride-designing-pipelines", "LAYER1_NODE_INDEX.json"),
-        "doc_map": os.path.join(run_dir, ".rocketride", "docs", "ROCKETRIDE_DOC_MAP.md"),
+        "doc_map": os.path.join(_skills_root, "rocketride-building-pipelines", "ROCKETRIDE_DOC_MAP.md"),
     }
     resident_bytes = {k: _fsize(p) for k, p in resident_files.items()}
     resident_total_bytes = sum(resident_bytes.values())

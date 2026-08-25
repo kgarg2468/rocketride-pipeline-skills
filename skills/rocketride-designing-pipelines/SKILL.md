@@ -13,6 +13,9 @@ The gate rules and forcing functions are in
 You work from the **node index** (L1): `LAYER1_NODE_INDEX.json` (bundled), or the live
 `get_services()` / `.rocketride/services-catalog.json`. Each entry is `name · classType · lanes ·
 invoke`. The index is enough to **select and wire**; it carries no config fields (that's Phase 2).
+The live MCP `list_components` tool lists names/summaries only (**no lanes**) and hides nodes whose
+integration isn't configured — use it to check availability, but **wire from the bundled index +
+per-node schemas**. If a node you expect is missing from it, check `list_integrations` first.
 
 ## Phase 1a — Discover (→ Gate A)
 
@@ -40,7 +43,7 @@ invoke`. The index is enough to **select and wire**; it carries no config fields
 
 Only after Gate A is approved.
 
-1. **Fetch each selected node's schema** (L2 — `fetch_node_schema` / `tools/` shim in
+1. **Fetch each selected node's schema** (L2 — `describe_component` / `tools/` shim in
    `../rocketride-configuring-pipelines/tools/fetch-node-schema.py` / `.rocketride/schema/<n>.json`).
    You need the real **lane signatures** here, not the index summary — wiring from the summary is
    the most common silent bug. (Forcing function 8.) **Lazily — only for the nodes you selected at
