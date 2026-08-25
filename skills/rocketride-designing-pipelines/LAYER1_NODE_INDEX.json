@@ -124,6 +124,26 @@
   }
  },
  {
+  "name": "agent_llamaindex",
+  "classType": [
+   "agent",
+   "tool"
+  ],
+  "lanes": {
+   "questions": [
+    "answers"
+   ]
+  },
+  "invoke": {
+   "llm": {
+    "min": 1
+   },
+   "tool": {
+    "min": 0
+   }
+  }
+ },
+ {
   "name": "agent_rocketride",
   "classType": [
    "agent",
@@ -149,6 +169,20 @@
   }
  },
  {
+  "name": "anomaly_detector",
+  "classType": [
+   "text"
+  ],
+  "lanes": {
+   "documents": [
+    "documents"
+   ],
+   "text": [
+    "text"
+   ]
+  }
+ },
+ {
   "name": "anonymize_text",
   "classType": [
    "text"
@@ -157,6 +191,19 @@
    "text": [
     "text"
    ]
+  }
+ },
+ {
+  "name": "aparavi_aql",
+  "classType": [
+   "database",
+   "tool"
+  ],
+  "lanes": {},
+  "invoke": {
+   "llm": {
+    "min": 1
+   }
   }
  },
  {
@@ -218,6 +265,18 @@
   }
  },
  {
+  "name": "background_removal",
+  "classType": [
+   "image"
+  ],
+  "lanes": {
+   "image": [
+    "text",
+    "image"
+   ]
+  }
+ },
+ {
   "name": "chat",
   "classType": [
    "source"
@@ -231,7 +290,8 @@
  {
   "name": "chroma",
   "classType": [
-   "store"
+   "store",
+   "tool"
   ],
   "lanes": {
    "documents": [],
@@ -357,6 +417,42 @@
    "llm": {
     "min": 1
    }
+  }
+ },
+ {
+  "name": "depth_estimate",
+  "classType": [
+   "image"
+  ],
+  "lanes": {
+   "image": [
+    "text",
+    "image"
+   ]
+  }
+ },
+ {
+  "name": "detect",
+  "classType": [
+   "image"
+  ],
+  "lanes": {
+   "image": [
+    "text",
+    "image"
+   ]
+  }
+ },
+ {
+  "name": "detect_segment",
+  "classType": [
+   "image"
+  ],
+  "lanes": {
+   "image": [
+    "text",
+    "image"
+   ]
   }
  },
  {
@@ -596,7 +692,19 @@
   }
  },
  {
-  "name": "landingai_ade",
+  "name": "landing_ai_extract",
+  "classType": [
+   "data"
+  ],
+  "lanes": {
+   "text": [
+    "answers",
+    "documents"
+   ]
+  }
+ },
+ {
+  "name": "landing_ai_parse",
   "classType": [
    "data"
   ],
@@ -621,6 +729,17 @@
  },
  {
   "name": "llm_anthropic",
+  "classType": [
+   "llm"
+  ],
+  "lanes": {
+   "questions": [
+    "answers"
+   ]
+  }
+ },
+ {
+  "name": "llm_baidu_qianfan",
   "classType": [
    "llm"
   ],
@@ -665,6 +784,17 @@
  },
  {
   "name": "llm_gmi_cloud",
+  "classType": [
+   "llm"
+  ],
+  "lanes": {
+   "questions": [
+    "answers"
+   ]
+  }
+ },
+ {
+  "name": "llm_kimi",
   "classType": [
    "llm"
   ],
@@ -900,7 +1030,8 @@
  {
   "name": "pinecone",
   "classType": [
-   "store"
+   "store",
+   "tool"
   ],
   "lanes": {
    "documents": [],
@@ -908,6 +1039,18 @@
     "documents",
     "answers",
     "questions"
+   ]
+  }
+ },
+ {
+  "name": "pose_estimation",
+  "classType": [
+   "image"
+  ],
+  "lanes": {
+   "image": [
+    "text",
+    "image"
    ]
   }
  },
@@ -986,7 +1129,8 @@
  {
   "name": "qdrant",
   "classType": [
-   "store"
+   "store",
+   "tool"
   ],
   "lanes": {
    "documents": [],
@@ -1180,6 +1324,13 @@
   }
  },
  {
+  "name": "tool_apify",
+  "classType": [
+   "tool"
+  ],
+  "lanes": {}
+ },
+ {
   "name": "tool_bland_ai",
   "classType": [
    "tool"
@@ -1206,7 +1357,28 @@
   }
  },
  {
+  "name": "tool_daytona",
+  "classType": [
+   "tool"
+  ],
+  "lanes": {}
+ },
+ {
+  "name": "tool_deepl",
+  "classType": [
+   "tool"
+  ],
+  "lanes": {}
+ },
+ {
   "name": "tool_exa_search",
+  "classType": [
+   "tool"
+  ],
+  "lanes": {}
+ },
+ {
+  "name": "tool_falkordb",
   "classType": [
    "tool"
   ],
@@ -1248,6 +1420,13 @@
   "lanes": {}
  },
  {
+  "name": "tool_mem0",
+  "classType": [
+   "tool"
+  ],
+  "lanes": {}
+ },
+ {
   "name": "tool_pipe",
   "classType": [
    "tool"
@@ -1277,11 +1456,58 @@
   "lanes": {}
  },
  {
+  "name": "tool_v0",
+  "classType": [
+   "tool"
+  ],
+  "lanes": {}
+ },
+ {
   "name": "tool_xtrace_memory",
   "classType": [
    "tool"
   ],
   "lanes": {}
+ },
+ {
+  "name": "tts_elevenlabs",
+  "classType": [
+   "audio"
+  ],
+  "lanes": {
+   "answers": [
+    "audio"
+   ],
+   "documents": [
+    "audio"
+   ],
+   "questions": [
+    "audio"
+   ],
+   "text": [
+    "audio"
+   ]
+  }
+ },
+ {
+  "name": "tts_openai",
+  "classType": [
+   "audio"
+  ],
+  "lanes": {
+   "answers": [
+    "audio"
+   ],
+   "documents": [
+    "audio"
+   ],
+   "questions": [
+    "audio"
+   ],
+   "text": [
+    "audio"
+   ]
+  }
  },
  {
   "name": "twelvelabs",
@@ -1291,6 +1517,17 @@
   "lanes": {
    "video": [
     "text"
+   ]
+  }
+ },
+ {
+  "name": "video_composer",
+  "classType": [
+   "video"
+  ],
+  "lanes": {
+   "image": [
+    "video"
    ]
   }
  },

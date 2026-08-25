@@ -70,14 +70,12 @@ tool). The skill reliably governs *in-flow* research (fetch one page / use the i
 monolith) — which is what the s9 regression scenario tests.
 
 **The node catalog is engine-authoritative.** `LAYER1_NODE_INDEX.json` /
-`.rocketride/services-catalog.json` are a 104-node snapshot (the server corpus is 124 nodes as of
-2026-08-25 — regenerate). The live docs list ~26 nodes not in it
-— genuinely new (`tool_deepl`, `anomaly_detector`, `tool_apify`, `llm_kimi`, `vectorizer`, …) plus
-renames/groupings (docs use a single `response` node where the snapshot has `response_*`;
-`llm_vision_*` where the snapshot has `image_vision_*`). For authoritative select/wire, **regenerate
-from a live engine**: `python3 tools/generate-index.py` (uses `get_services()`), with `validate()`
-as the drift backstop. The bundled examples use snapshot names (`response_answers`) for
-self-consistency with the bundled catalog/validator.
+`.rocketride/services-catalog.json` are a 124-node snapshot regenerated 2026-08-25 from a live
+v3.3.1 engine (`get_services()`), matching the current server corpus. When it drifts again,
+**regenerate from a live engine**: `python3 tools/generate-index.py`, with `validate()` as the
+drift backstop (the meta stamp beside the index surfaces staleness after 14 days). The bundled
+examples use catalog names (`response_answers`) for self-consistency with the bundled
+catalog/validator.
 
 ## Testing
 
