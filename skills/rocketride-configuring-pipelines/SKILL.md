@@ -35,7 +35,7 @@ For every node in the approved topology, in order:
    The block above is the `<Good>` shape. The `<Bad>` shape — guessed from memory — fails validation
    and leaks a key:
    ```json
-   "config": { "model": "gpt-5", "apikey": "sk-abc123...", "max_tokens": 4096 }
+   "config": { "model": "gpt-5", "apikey": "sk-...", "max_tokens": 4096 }
    ```
    Three bugs in one line: a **literal key** (must be `${ROCKETRIDE_*}`), **no `profile` wrapper**,
    and **`max_tokens` is not a real field** (the schema calls it `modelTotalTokens`). Fetch the

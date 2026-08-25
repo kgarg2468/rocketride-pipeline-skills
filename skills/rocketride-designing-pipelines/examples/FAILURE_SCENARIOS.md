@@ -44,7 +44,7 @@ quote it. Submitted ≠ succeeded.
 **Right:** dismissed = unanswered = STOP. Re-present the cost gate and wait.
 
 ## ❌ Hardcoding a secret
-> `"apikey": "sk-abc123..."`
+> `"apikey": "sk-..."`
 **Wrong:** leaks the key; breaks env substitution.
 **Right:** `"apikey": "${ROCKETRIDE_OPENAI_KEY}"` and set the env var.
 
